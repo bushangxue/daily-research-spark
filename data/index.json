@@ -1,0 +1,304 @@
+{
+  "last_updated": "2026-12-02T00:03:35+00:00",
+  "total_briefs": 2,
+  "briefs": [
+    {
+      "date": "2026-12-02",
+      "title": "Cross-Contrastive Clustering for Multimodal Attributed Graphs with Dual Graph Filtering",
+      "short_name": "DGF",
+      "venue": "KDD 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1145/3770854.3780236",
+      "tags": [
+        "多模态属性图 (MMAG)",
+        "双图滤波 (DGF)",
+        "图信号处理",
+        "三元跨对比学习"
+      ],
+      "one_line_intuition": "既然大模型提取的多模态图属性既跨模态相关性弱又带强特征噪声，那就不能只沿“节点图”做平滑，还要沿“特征图”同步去噪（双图滤波），再用跨模态、跨邻域、跨社区三元对比学习把表征对齐到聚类结构上。",
+      "math_topics": [
+        "图信号处理 (GSP) 与图傅里叶变换 (GFT)",
+        "Tikhonov 正则化与图信号平滑闭式解",
+        "特征相关性图与双边（节点-特征）滤波",
+        "多层级对比学习（跨模态 / 跨邻域 / 跨社区）"
+      ],
+      "math_foundations": [
+        {
+          "id": "graph_signal_processing",
+          "topic": "图信号处理 (GSP) 与图傅里叶变换 (GFT)",
+          "level": "前置直觉",
+          "undergrad_bridge": "只需大二信号与系统（频率、低通滤波）与大一线性代数（正交特征分解）即可理解：传统傅里叶变换把时间信号拆成正弦波，图傅里叶变换则用图拉普拉斯矩阵 $\\mathbf{L}$ 的特征向量当“图上的波”。",
+          "why_needed": "论文的理论分析明确基于图信号处理（GSP），理解“高频=相邻节点差异大/噪声、低频=相邻节点平滑一致”是看懂图滤波去噪的关键。",
+          "target_depth": "理解为什么特征值 $\\lambda_k$ 越大代表信号在图上变化越剧烈（高频），以及图滤波就是对特征值做函数缩放 $g(\\lambda_k)$。",
+          "videos": [
+            {
+              "title": "B站双语检索：图信号处理与谱图卷积入门",
+              "source": "Bilibili（国内直连 · 中英讲解）",
+              "url": "https://search.bilibili.com/all?keyword=图信号处理%20图傅里叶变换",
+              "note": "配合频域滤波直观动画理解“图上的高低频”"
+            },
+            {
+              "title": "B站双语检索：Stanford CS224W 图机器学习公开课",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=CS224W%20图神经网络%20中英字幕",
+              "note": "建立图表示学习、邻域聚合与社区结构的系统框架"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS224W 官方课程主页",
+              "level_tag": "Stanford 官方主页",
+              "url": "http://web.stanford.edu/class/cs224w/",
+              "note": "包含完整的图表示学习与谱图理论讲义"
+            },
+            {
+              "title": "Shuman et al., The Emerging Field of Signal Processing on Graphs",
+              "level_tag": "GSP 经典综述",
+              "url": "https://arxiv.org/abs/1211.0053",
+              "note": "图信号处理奠基级综述，图傅里叶变换定义最清晰"
+            }
+          ],
+          "recommended_reading": "CS224W 讲义 + Shuman et al. (arXiv:1211.0053)"
+        },
+        {
+          "id": "tikhonov_graph_denoising",
+          "topic": "Tikhonov 正则化与图信号平滑闭式解",
+          "level": "核心数学工具",
+          "undergrad_bridge": "大一微积分的二次函数求极值推广到向量：想让去噪后的特征 $\\mathbf{h}$ 既别离原始特征 $\\mathbf{x}$ 太远，又在图上够平滑，写出 $\\|\\mathbf{h}-\\mathbf{x}\\|_2^2 + \\alpha \\mathbf{h}^\\top \\mathbf{L} \\mathbf{h}$ 求导令零，一步就解出 $(\\mathbf{I}+\\alpha\\mathbf{L})^{-1}\\mathbf{x}$！",
+          "why_needed": "这是所有低通图滤波器（包括节点维与特征维去噪算子）最本源的优化推导。",
+          "target_depth": "能独立对二次型矩阵求梯度，并看出 $(\\mathbf{I}+\\alpha\\mathbf{L})^{-1}$ 对应的频域响应是 $1/(1+\\alpha\\lambda_i)$。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT 18.065 矩阵方法（Gilbert Strang）",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20矩阵方法",
+              "note": "重点看对称正定矩阵与最小二乘/正则化章节"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.065 官方课程主页（Matrix Methods in Data Analysis）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/",
+              "note": "讲义对矩阵求导与图拉普拉斯性质讲解极其透彻"
+            }
+          ],
+          "recommended_reading": "MIT 18.065 矩阵微积分与图拉普拉斯讲义"
+        },
+        {
+          "id": "feature_graph_filtering",
+          "topic": "特征相关性图与双边（节点-特征）滤波",
+          "level": "核心数学工具",
+          "undergrad_bridge": "把数据矩阵 $\\mathbf{X} \\in \\mathbb{R}^{N\\times D}$ 转置一下看：平时我们把 $N$ 个样本连成图做行滤波；现在把 $D$ 个特征通道也按相似度连成图，在列方向再做一次滤波，就叫双图滤波！",
+          "why_needed": "直接对应本文 DGF 在传统节点图滤波之外加入的特征维去噪模块，解决 LLM/VLM 高维特征噪声大的痛点。",
+          "target_depth": "理解矩阵右乘 $\\mathbf{H}\\mathbf{W}_{\\text{feat}}$ 等价于对每个样本的特征向量做图过滤，且左乘节点滤波与右乘特征滤波分别作用于正交维度。",
+          "videos": [
+            {
+              "title": "3Blue1Brown 官方 B站空间：《线性代数的本质》",
+              "source": "Bilibili 官方号（中文字幕直连）",
+              "url": "https://space.bilibili.com/88461692",
+              "note": "用线性变换视角理解矩阵左乘（行空间作用）与右乘（列空间作用）"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.06 官方课程主页（四个基本子空间与矩阵乘积）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+              "note": "厘清行空间与列空间对偶变换的本科必备基础"
+            }
+          ],
+          "recommended_reading": "3Blue1Brown 线性代数 + MIT 18.06 四个基本子空间"
+        },
+        {
+          "id": "tri_cross_contrastive",
+          "topic": "多层级对比学习（跨模态 / 跨邻域 / 跨社区）",
+          "level": "进阶延伸",
+          "undergrad_bridge": "只需要概率论里的条件概率与 Softmax 交叉熵：普通对比学习只让“同一个样本的两种增强”靠近；本文把“好朋友”扩大到三个圈子——同一节点的另一模态、图上的直接邻居、以及同一个潜在社区的伙伴。",
+          "why_needed": "理解本文三元跨对比训练如何在低模态相关性下同时拉齐模态鸿沟与社区判别边界。",
+          "target_depth": "理解正样本定义从单视图增强扩展到跨模态、跨邻域和跨社区后，如何避免图结构与属性信号各自为战。",
+          "videos": [
+            {
+              "title": "B站双语检索：Stanford CS229 Softmax 与表征学习",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20中英字幕",
+              "note": "回顾交叉熵与判别边界的几何意义"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS229 官方讲义主页",
+              "level_tag": "Stanford 官方讲义",
+              "url": "https://cs229.stanford.edu/",
+              "note": "夯实 Softmax 似然与聚类 EM/K-means 基础"
+            },
+            {
+              "title": "Hassani & Khasahmadi, Contrastive Multi-View Representation Learning on Graphs (ICML 2020)",
+              "level_tag": "经典图对比论文",
+              "url": "https://arxiv.org/abs/2006.05582",
+              "note": "理解图结构视角下的跨视角对比学习范式"
+            }
+          ],
+          "recommended_reading": "ICML 2020 图对比经典论文 (arXiv:2006.05582)"
+        }
+      ],
+      "derivation_id": "graph_signal_filtering_lowpass",
+      "derivation_title": "从 0 推导：图信号处理核心定理 —— Tikhonov 图去噪与低通图滤波器的闭式解",
+      "derivation_category": "图信号处理 · 图滤波核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-01",
+      "title": "Partial Contrastive Learning for Partially View-Aligned Multi-View Clustering",
+      "short_name": "PCL",
+      "venue": "IEEE TPAMI 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/tpami.2026.3694999",
+      "tags": [
+        "多视图聚类 (MVC)",
+        "部分对齐 (PVC)",
+        "对比学习",
+        "软匹配概率"
+      ],
+      "one_line_intuition": "与其在未对齐视图间做非对即错的“硬配对”，不如计算自适应的连续“软匹配概率”，并用它去加权广义对比损失，让高置信匹配主导对齐、低置信样本平滑降权。",
+      "math_topics": [
+        "条件概率、Softmax 与 InfoNCE 对比损失",
+        "双随机矩阵与 Sinkhorn-Knopp 最优传输松弛",
+        "线性指派问题与匈牙利算法 (Kuhn-Munkres)",
+        "超球面表征的对齐性 (Alignment) 与均匀性 (Uniformity)"
+      ],
+      "math_foundations": [
+        {
+          "id": "infonce_mi",
+          "topic": "条件概率、Softmax 与 InfoNCE 对比损失",
+          "level": "前置直觉",
+          "undergrad_bridge": "只需大一高数（指数/对数导数）与大二概率论（条件概率与期望）即可入手：InfoNCE 本质上就是把“找真朋友”变成一个 $N$ 选 $1$ 的多分类交叉熵问题。",
+          "why_needed": "理解本文广义对比损失如何通过正负样本比率最大化跨视图共享语义互信息。",
+          "target_depth": "能看懂交叉熵如何对应负对数似然，并理解温度参数 $\\tau$ 变小时为什么模型会更关注“最像的难负样本”。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT RES.6-012 概率论入门公开课",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%20概率论%20中英字幕",
+              "note": "先补条件概率与 Bayes 视角，看懂正负样本概率比就毫无障碍"
+            },
+            {
+              "title": "B站双语检索：Stanford CS229 机器学习公开课",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20中英字幕",
+              "note": "配合看 Softmax 多分类与交叉熵损失推导"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT RES.6-012 官方课程主页（讲义与习题可直连下载）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+              "note": "含全套 PDF 讲义，无需视频也能顺畅学习"
+            },
+            {
+              "title": "Stanford CS229 官方讲义（Softmax 章节）",
+              "level_tag": "Stanford 官方讲义",
+              "url": "https://cs229.stanford.edu/",
+              "note": "从逻辑回归自然过渡到 Softmax 交叉熵"
+            }
+          ],
+          "recommended_reading": "MIT RES.6-012 + Stanford CS229 Softmax 讲义"
+        },
+        {
+          "id": "sinkhorn_ot",
+          "topic": "双随机矩阵与 Sinkhorn-Knopp 最优传输松弛",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大一线性代数（矩阵乘法、行和列和）就能懂：置换矩阵每行每列只有一个 $1$，把它放松成每行每列和为 $1$ 的正数矩阵，就能求导反传了！",
+          "why_needed": "部分对齐本质上是在找一个置换矩阵，而深度学习需要用双随机/软匹配矩阵做可微松弛。",
+          "target_depth": "理解为什么“行归一化 → 列归一化 → 行归一化”交替迭代几步，就能把任意正矩阵变成近似双随机的软匹配矩阵。",
+          "videos": [
+            {
+              "title": "3Blue1Brown 官方 B站空间：《线性代数的本质》全集",
+              "source": "Bilibili 官方号（中文字幕直连）",
+              "url": "https://space.bilibili.com/88461692",
+              "note": "强烈建议先用 2 小时建立矩阵变换与投影的几何画面"
+            },
+            {
+              "title": "B站双语检索：MIT 18.065 矩阵方法（Gilbert Strang）",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20矩阵方法",
+              "note": "Strang 教授专门面向数据分析/ML 讲矩阵，对本科生极其友好"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.065 官方课程主页（讲义/代码可直连）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/",
+              "note": "含全套课后习题与矩阵分解讲义"
+            },
+            {
+              "title": "Cuturi, Sinkhorn Distances (NeurIPS 2013)",
+              "level_tag": "经典论文",
+              "url": "https://arxiv.org/abs/1306.0895",
+              "note": "理解熵正则如何让最优传输在 GPU 上并行加速"
+            }
+          ],
+          "recommended_reading": "3Blue1Brown 官方 B站 + MIT 18.065"
+        },
+        {
+          "id": "hungarian_lap",
+          "topic": "线性指派问题与匈牙利算法 (Kuhn-Munkres)",
+          "level": "核心数学工具",
+          "undergrad_bridge": "可以类比“$N$ 个男生和 $N$ 个女生配对，每人对别人有好感度，怎么配总好感度最高”——只要懂二部图和矩阵消元就能明白核心思想。",
+          "why_needed": "既是硬对齐基线常用的匹配求解器，也是所有多视图聚类计算 ACC 指标的标准评测核心。",
+          "target_depth": "理解为什么匈牙利算法需要 $\\mathcal{O}(N^3)$ 时间，以及为什么不能直接把它放进端到端梯度反传里。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT 18.06 线性代数（Gilbert Strang）",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%2018.06%20线性代数%20双语",
+              "note": "夯实置换矩阵、图与关联矩阵的本科线代基础"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.06 官方课程主页（Linear Algebra）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+              "note": "包含置换矩阵与图论应用讲义"
+            }
+          ],
+          "recommended_reading": "MIT 18.06 置换矩阵章节"
+        },
+        {
+          "id": "align_uniform",
+          "topic": "超球面表征的对齐性 (Alignment) 与均匀性 (Uniformity)",
+          "level": "进阶延伸",
+          "undergrad_bridge": "把特征向量做 $L_2$ 归一化，等价于把所有点放在一个单位球面上：正样本要靠得近（对齐），所有点不能挤成一团（均匀）。",
+          "why_needed": "解释为何软加权对比既能拉近跨视图同类样本，又需要负样本排斥来防止特征坍塌到同一点。",
+          "target_depth": "理解 $L_2$ 归一化后点积等于余弦相似度，以及正负项如何分别控制类内紧凑与类间分离。",
+          "videos": [
+            {
+              "title": "3Blue1Brown 官方 B站空间（点积与对偶性）",
+              "source": "Bilibili 官方号（中文字幕直连）",
+              "url": "https://space.bilibili.com/88461692",
+              "note": "彻底理解点积与余弦相似度的几何意义"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Wang & Isola, Alignment and Uniformity on the Hypersphere (ICML 2020)",
+              "level_tag": "经典理论论文",
+              "url": "https://arxiv.org/abs/2005.10242",
+              "note": "图示非常直观，对本科生也十分友好"
+            }
+          ],
+          "recommended_reading": "ICML 2020 Alignment & Uniformity 原文配图"
+        }
+      ],
+      "derivation_id": "spectral_laplacian_ratiocut",
+      "derivation_title": "从 0 推导：谱聚类核心定理 —— 图拉普拉斯二次型与 RatioCut 连续松弛",
+      "derivation_category": "谱图理论 · 聚类核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    }
+  ]
+}

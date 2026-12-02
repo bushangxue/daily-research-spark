@@ -1,0 +1,343 @@
+{
+  "date": "2026-12-02",
+  "generated_by": "verified_openalex_and_curated",
+  "paper": {
+    "title": "Cross-Contrastive Clustering for Multimodal Attributed Graphs with Dual Graph Filtering",
+    "short_name": "DGF",
+    "authors": [
+      "Haoran Zheng",
+      "Renchi Yang",
+      "Hongtao Wang",
+      "Jianliang Xu"
+    ],
+    "venue": "KDD 2026",
+    "venue_full": "ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD)",
+    "year": 2026,
+    "published_date": "2026-04-20",
+    "doi": "https://doi.org/10.1145/3770854.3780236",
+    "url": "https://doi.org/10.1145/3770854.3780236",
+    "tags": [
+      "多模态属性图 (MMAG)",
+      "双图滤波 (DGF)",
+      "图信号处理",
+      "三元跨对比学习"
+    ]
+  },
+  "problem": {
+    "pain_point": "在社交社区发现、医疗数据分析等现实场景中，实体之间不仅存在复杂的图结构连接，还携带文本、图像等多模态属性（即多模态属性图，MMAGs）。然而大语言模型（LLM）和视觉大模型（VLM）提取出的多模态节点属性往往存在“模态间相关性低”与“特征维度噪声强烈”两大特征，导致直接套用传统多视图图聚类方法时性能大幅退化。",
+    "existing_limitations": [
+      "现有主流多视图聚类方法大多隐含“不同视图/模态属性高度相关”的假设，面对预训练语言与视觉大模型输出的低相关性多模态属性时难以有效融合。",
+      "传统图滤波器只沿着“节点邻域”做空间平滑，忽略了多模态高维特征内部普遍存在的剧烈特征级噪声（intense feature-wise noise），反而可能把特征噪声沿边扩散。",
+      "单一维度的对比学习只对齐模态或只拉近局部邻居，无法同时兼顾跨模态语义一致、局部邻域结构保持与全局社区簇分离。"
+    ],
+    "old_paradigm": "假设跨视图属性强相关，仅在节点图上执行单向图滤波平滑，并依赖单一尺度的对比学习进行节点表征。",
+    "new_paradigm": "从图信号处理（GSP）出发提出双图滤波（Dual Graph Filtering, DGF），在节点图平滑之外引入特征维去噪滤波，并配合跨模态、跨邻域、跨社区的三元跨对比训练学习稳健且具判别力的节点表征。"
+  },
+  "core_idea": {
+    "one_line_intuition": "既然大模型提取的多模态图属性既跨模态相关性弱又带强特征噪声，那就不能只沿“节点图”做平滑，还要沿“特征图”同步去噪（双图滤波），再用跨模态、跨邻域、跨社区三元对比学习把表征对齐到聚类结构上。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "多模态属性图 (MMAG) 建模与表征输入",
+        "detail": "给定图邻接结构与来自大语言/视觉预训练模型的多模态节点属性矩阵 $\\mathbf{X}^{(m)}$（如文本与图像特征），显式应对模态间低相关性与特征维强噪声问题。"
+      },
+      {
+        "step": "02",
+        "title": "双图滤波 (DGF)：节点维平滑 + 特征维去噪",
+        "detail": "基于图信号处理理论，在传统节点邻域图滤波的基础上引入特征维去噪组件，同时抑制节点空间的高频震荡与特征空间中的冗余噪声。"
+      },
+      {
+        "step": "03",
+        "title": "三元跨对比训练策略 (Tri-Cross Contrastive)",
+        "detail": "设计实例级三元跨对比损失，分别跨越模态（modalities）、邻域（neighborhoods）与社区（communities）三个层级构建正负样本对，强化表征的跨模态一致性与簇内紧凑性。"
+      },
+      {
+        "step": "04",
+        "title": "稳健节点表征与无监督图聚类",
+        "detail": "融合双图滤波去噪后的多模态节点表征进行无监督聚类划分；在 8 个基准 MMAG 数据集上的实验表明，DGF 在真实标签对照的聚类质量上持续且显著优于现有最先进基线。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "节点维低通图滤波（概念表达）",
+        "formula": "\\mathbf{H}_{\\text{node}}^{(m)} = \\sum_{k=0}^{K} \\theta_k \\tilde{\\mathbf{A}}^k \\mathbf{X}^{(m)}",
+        "explanation": "利用归一化邻接矩阵 $\\tilde{\\mathbf{A}}$ 的多项式传播，在节点空间聚合多跳邻域信息、平滑孤立节点噪声；但这仅作用于行（样本）维，无法消除列（特征）维的强噪声。"
+      },
+      {
+        "label": "双图滤波：叠加特征维去噪（概念表达）",
+        "formula": "\\mathbf{Z}^{(m)} = \\mathbf{H}_{\\text{node}}^{(m)} \\mathbf{W}_{\\text{feat}}^{(m)}, \\quad \\text{where} \\quad \\mathbf{W}_{\\text{feat}}^{(m)} = \\left(\\mathbf{I} + \\beta \\tilde{\\mathbf{L}}_{\\text{feat}}^{(m)}\\right)^{-1}",
+        "explanation": "在特征维度构造特征相关性拉普拉斯 $\\tilde{\\mathbf{L}}_{\\text{feat}}^{(m)}$ 并施加低通去噪算子 $\\mathbf{W}_{\\text{feat}}^{(m)}$，让相关特征协同增强、孤立噪声特征被有效衰减。"
+      },
+      {
+        "label": "三元跨对比联合目标（概念表达）",
+        "formula": "\\mathcal{L}_{\\text{tri}} = \\mathcal{L}_{\\text{modal}} + \\lambda_1 \\mathcal{L}_{\\text{nbr}} + \\lambda_2 \\mathcal{L}_{\\text{comm}}",
+        "explanation": "三项分别在模态间、节点局部邻域间以及全局社区簇间开展实例级对比学习，弥补低模态相关性带来的跨视角对齐困难。"
+      }
+    ],
+    "why_it_works": "预训练大模型特征维度高但存在大量与聚类无关的噪声通道，单纯做节点图平滑会让相邻节点共享这些噪声；DGF 通过“节点维 + 特征维”双向低通滤波把信号与噪声从行列两个正交维度同时分离，再由三元跨对比损失从局部邻域、全局社区和跨模态三个视角锚定判别语义。"
+  },
+  "math_foundations": [
+    {
+      "id": "graph_signal_processing",
+      "topic": "图信号处理 (GSP) 与图傅里叶变换 (GFT)",
+      "level": "前置直觉",
+      "undergrad_bridge": "只需大二信号与系统（频率、低通滤波）与大一线性代数（正交特征分解）即可理解：传统傅里叶变换把时间信号拆成正弦波，图傅里叶变换则用图拉普拉斯矩阵 $\\mathbf{L}$ 的特征向量当“图上的波”。",
+      "why_needed": "论文的理论分析明确基于图信号处理（GSP），理解“高频=相邻节点差异大/噪声、低频=相邻节点平滑一致”是看懂图滤波去噪的关键。",
+      "target_depth": "理解为什么特征值 $\\lambda_k$ 越大代表信号在图上变化越剧烈（高频），以及图滤波就是对特征值做函数缩放 $g(\\lambda_k)$。",
+      "videos": [
+        {
+          "title": "B站双语检索：图信号处理与谱图卷积入门",
+          "source": "Bilibili（国内直连 · 中英讲解）",
+          "url": "https://search.bilibili.com/all?keyword=图信号处理%20图傅里叶变换",
+          "note": "配合频域滤波直观动画理解“图上的高低频”"
+        },
+        {
+          "title": "B站双语检索：Stanford CS224W 图机器学习公开课",
+          "source": "Bilibili（国内直连 · 双语精译）",
+          "url": "https://search.bilibili.com/all?keyword=CS224W%20图神经网络%20中英字幕",
+          "note": "建立图表示学习、邻域聚合与社区结构的系统框架"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS224W 官方课程主页",
+          "level_tag": "Stanford 官方主页",
+          "url": "http://web.stanford.edu/class/cs224w/",
+          "note": "包含完整的图表示学习与谱图理论讲义"
+        },
+        {
+          "title": "Shuman et al., The Emerging Field of Signal Processing on Graphs",
+          "level_tag": "GSP 经典综述",
+          "url": "https://arxiv.org/abs/1211.0053",
+          "note": "图信号处理奠基级综述，图傅里叶变换定义最清晰"
+        }
+      ],
+      "recommended_reading": "CS224W 讲义 + Shuman et al. (arXiv:1211.0053)"
+    },
+    {
+      "id": "tikhonov_graph_denoising",
+      "topic": "Tikhonov 正则化与图信号平滑闭式解",
+      "level": "核心数学工具",
+      "undergrad_bridge": "大一微积分的二次函数求极值推广到向量：想让去噪后的特征 $\\mathbf{h}$ 既别离原始特征 $\\mathbf{x}$ 太远，又在图上够平滑，写出 $\\|\\mathbf{h}-\\mathbf{x}\\|_2^2 + \\alpha \\mathbf{h}^\\top \\mathbf{L} \\mathbf{h}$ 求导令零，一步就解出 $(\\mathbf{I}+\\alpha\\mathbf{L})^{-1}\\mathbf{x}$！",
+      "why_needed": "这是所有低通图滤波器（包括节点维与特征维去噪算子）最本源的优化推导。",
+      "target_depth": "能独立对二次型矩阵求梯度，并看出 $(\\mathbf{I}+\\alpha\\mathbf{L})^{-1}$ 对应的频域响应是 $1/(1+\\alpha\\lambda_i)$。",
+      "videos": [
+        {
+          "title": "B站双语检索：MIT 18.065 矩阵方法（Gilbert Strang）",
+          "source": "Bilibili（国内直连 · 双语精译）",
+          "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20矩阵方法",
+          "note": "重点看对称正定矩阵与最小二乘/正则化章节"
+        }
+      ],
+      "readings": [
+        {
+          "title": "MIT 18.065 官方课程主页（Matrix Methods in Data Analysis）",
+          "level_tag": "MIT 官方主页",
+          "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/",
+          "note": "讲义对矩阵求导与图拉普拉斯性质讲解极其透彻"
+        }
+      ],
+      "recommended_reading": "MIT 18.065 矩阵微积分与图拉普拉斯讲义"
+    },
+    {
+      "id": "feature_graph_filtering",
+      "topic": "特征相关性图与双边（节点-特征）滤波",
+      "level": "核心数学工具",
+      "undergrad_bridge": "把数据矩阵 $\\mathbf{X} \\in \\mathbb{R}^{N\\times D}$ 转置一下看：平时我们把 $N$ 个样本连成图做行滤波；现在把 $D$ 个特征通道也按相似度连成图，在列方向再做一次滤波，就叫双图滤波！",
+      "why_needed": "直接对应本文 DGF 在传统节点图滤波之外加入的特征维去噪模块，解决 LLM/VLM 高维特征噪声大的痛点。",
+      "target_depth": "理解矩阵右乘 $\\mathbf{H}\\mathbf{W}_{\\text{feat}}$ 等价于对每个样本的特征向量做图过滤，且左乘节点滤波与右乘特征滤波分别作用于正交维度。",
+      "videos": [
+        {
+          "title": "3Blue1Brown 官方 B站空间：《线性代数的本质》",
+          "source": "Bilibili 官方号（中文字幕直连）",
+          "url": "https://space.bilibili.com/88461692",
+          "note": "用线性变换视角理解矩阵左乘（行空间作用）与右乘（列空间作用）"
+        }
+      ],
+      "readings": [
+        {
+          "title": "MIT 18.06 官方课程主页（四个基本子空间与矩阵乘积）",
+          "level_tag": "MIT 官方主页",
+          "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+          "note": "厘清行空间与列空间对偶变换的本科必备基础"
+        }
+      ],
+      "recommended_reading": "3Blue1Brown 线性代数 + MIT 18.06 四个基本子空间"
+    },
+    {
+      "id": "tri_cross_contrastive",
+      "topic": "多层级对比学习（跨模态 / 跨邻域 / 跨社区）",
+      "level": "进阶延伸",
+      "undergrad_bridge": "只需要概率论里的条件概率与 Softmax 交叉熵：普通对比学习只让“同一个样本的两种增强”靠近；本文把“好朋友”扩大到三个圈子——同一节点的另一模态、图上的直接邻居、以及同一个潜在社区的伙伴。",
+      "why_needed": "理解本文三元跨对比训练如何在低模态相关性下同时拉齐模态鸿沟与社区判别边界。",
+      "target_depth": "理解正样本定义从单视图增强扩展到跨模态、跨邻域和跨社区后，如何避免图结构与属性信号各自为战。",
+      "videos": [
+        {
+          "title": "B站双语检索：Stanford CS229 Softmax 与表征学习",
+          "source": "Bilibili（国内直连 · 中英字幕）",
+          "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20中英字幕",
+          "note": "回顾交叉熵与判别边界的几何意义"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS229 官方讲义主页",
+          "level_tag": "Stanford 官方讲义",
+          "url": "https://cs229.stanford.edu/",
+          "note": "夯实 Softmax 似然与聚类 EM/K-means 基础"
+        },
+        {
+          "title": "Hassani & Khasahmadi, Contrastive Multi-View Representation Learning on Graphs (ICML 2020)",
+          "level_tag": "经典图对比论文",
+          "url": "https://arxiv.org/abs/2006.05582",
+          "note": "理解图结构视角下的跨视角对比学习范式"
+        }
+      ],
+      "recommended_reading": "ICML 2020 图对比经典论文 (arXiv:2006.05582)"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "graph_signal_filtering_lowpass",
+    "title": "从 0 推导：图信号处理核心定理 —— Tikhonov 图去噪与低通图滤波器的闭式解",
+    "category": "图信号处理 · 图滤波核心定理",
+    "difficulty": "只需大一线性代数（特征分解、矩阵求导与逆矩阵）",
+    "why_famous": "几乎所有图神经网络平滑层（如 SGC、APPNP）以及多视图/多模态图聚类中的去噪滤波器，背后的数学本质都是“带图平滑正则的 Tikhonov 去噪问题”。从目标函数一步步推到频域低通响应 $g(\\lambda_i) = \\frac{1}{1+\\alpha\\lambda_i}$，能彻底打通“空间域邻域传播”与“频域低通滤波”的任督二脉。",
+    "prerequisites": [
+      "对称归一化图拉普拉斯矩阵 $\\tilde{\\mathbf{L}} = \\mathbf{I} - \\tilde{\\mathbf{A}}$ 为实对称半正定矩阵，特征分解 $\\tilde{\\mathbf{L}} = \\mathbf{U}\\mathbf{\\Lambda}\\mathbf{U}^\\top$，其中 $\\mathbf{U}^\\top\\mathbf{U}=\\mathbf{I}$，特征值 $0 \\le \\lambda_1 \\le \\dots \\le \\lambda_N \\le 2$",
+      "向量二次型求导法则：$\\nabla_{\\mathbf{h}}(\\mathbf{h}^\\top \\mathbf{M} \\mathbf{h}) = 2\\mathbf{M}\\mathbf{h}$（当 $\\mathbf{M}$ 对称时）",
+      "矩阵逆与特征分解关系：若 $\\mathbf{M} = \\mathbf{U}\\mathbf{D}\\mathbf{U}^\\top$ 可逆，则 $\\mathbf{M}^{-1} = \\mathbf{U}\\mathbf{D}^{-1}\\mathbf{U}^\\top$"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "用 Dirichlet 能量衡量图信号的“高频剧烈程度”",
+        "plain_motivation": "给定无向图上的一个特征信号向量 $\\mathbf{x} \\in \\mathbb{R}^N$（每个节点一个数值）。如何用一句话衡量这个信号在图上“抖不抖”（是不是充满高频噪声）？计算相邻节点差值的平方和即可：",
+        "formula": "\\mathcal{E}(\\mathbf{h}) = \\mathbf{h}^\\top \\tilde{\\mathbf{L}} \\mathbf{h} = \\frac{1}{2} \\sum_{i,j=1}^{N} w_{ij} \\left( \\frac{h_i}{\\sqrt{d_i}} - \\frac{h_j}{\\sqrt{d_j}} \\right)^2",
+        "key_trick": "如果连边很强的邻居之间信号值相差很大，$\\mathbf{h}^\\top \\tilde{\\mathbf{L}} \\mathbf{h}$ 就会非常大——因此它被称为图信号的平滑度惩罚（Dirichlet 能量）。"
+      },
+      {
+        "step": "02",
+        "title": "写出 Tikhonov 图信号去噪优化目标",
+        "plain_motivation": "观测到的原始信号 $\\mathbf{x}$ 往往混有噪声。我们想求一个干净的信号 $\\mathbf{h}$，同时满足两个愿望：(1) 别偏离原始观测 $\\mathbf{x}$ 太远（保真项）；(2) 在图上尽量平滑（去噪正则项）。用超参数 $\\alpha > 0$ 权衡两者：",
+        "formula": "\\min_{\\mathbf{h} \\in \\mathbb{R}^N} \\; \\mathcal{J}(\\mathbf{h}) = \\|\\mathbf{h} - \\mathbf{x}\\|_2^2 + \\alpha \\, \\mathbf{h}^\\top \\tilde{\\mathbf{L}} \\mathbf{h}",
+        "key_trick": "这是一个严格凸二次规划问题（因为 $\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}}$ 严格正定），所以存在唯一全局最优解！"
+      },
+      {
+        "step": "03",
+        "title": "对向量 h 求梯度并令其为零，导出闭式解",
+        "plain_motivation": "把 $\\|\\mathbf{h} - \\mathbf{x}\\|_2^2 = \\mathbf{h}^\\top\\mathbf{h} - 2\\mathbf{h}^\\top\\mathbf{x} + \\mathbf{x}^\\top\\mathbf{x}$ 展开，对 $\\mathbf{h}$ 求梯度并令 $\\nabla_{\\mathbf{h}}\\mathcal{J}(\\mathbf{h}) = \\mathbf{0}$：",
+        "formula": "\\nabla_{\\mathbf{h}}\\mathcal{J}(\\mathbf{h}) = 2(\\mathbf{h} - \\mathbf{x}) + 2\\alpha \\tilde{\\mathbf{L}}\\mathbf{h} = \\mathbf{0} \\implies (\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}})\\mathbf{h}^* = \\mathbf{x} \\implies \\mathbf{h}^* = (\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}})^{-1}\\mathbf{x}",
+        "key_trick": "无需任何梯度下降迭代，线性代数直接给出精确解析解 $(\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}})^{-1}\\mathbf{x}$！"
+      },
+      {
+        "step": "04",
+        "title": "代入拉普拉斯特征分解，揭示频域滤波响应",
+        "plain_motivation": "把 $\\tilde{\\mathbf{L}} = \\mathbf{U}\\mathbf{\\Lambda}\\mathbf{U}^\\top$ 和 $\\mathbf{I} = \\mathbf{U}\\mathbf{I}\\mathbf{U}^\\top$ 代入闭式解，就能看清它在“图频率”上到底干了什么：",
+        "formula": "\\mathbf{h}^* = \\left(\\mathbf{U}(\\mathbf{I} + \\alpha \\mathbf{\\Lambda})\\mathbf{U}^\\top\\right)^{-1} \\mathbf{x} = \\mathbf{U} (\\mathbf{I} + \\alpha \\mathbf{\\Lambda})^{-1} \\mathbf{U}^\\top \\mathbf{x} = \\mathbf{U} \\operatorname{diag}\\!\\left(\\frac{1}{1 + \\alpha \\lambda_1}, \\dots, \\frac{1}{1 + \\alpha \\lambda_N}\\right) \\mathbf{U}^\\top \\mathbf{x}",
+        "key_trick": "这里 $\\hat{\\mathbf{x}} = \\mathbf{U}^\\top\\mathbf{x}$ 正是图傅里叶变换（GFT），而对角矩阵里的 $g(\\lambda_i) = \\frac{1}{1 + \\alpha\\lambda_i}$ 就是频率响应函数！"
+      },
+      {
+        "step": "05",
+        "title": "为什么它一定是“低通”去噪滤波器？",
+        "plain_motivation": "观察频率响应函数 $g(\\lambda_i) = \\frac{1}{1 + \\alpha\\lambda_i}$（其中 $\\alpha > 0, \\lambda_i \\ge 0$）在高低频两端的极限行为：",
+        "formula": "\\lambda_i \\to 0 \\text{（平滑低频）} \\implies g(\\lambda_i) \\to 1 \\text{（无损保留）}; \\qquad \\lambda_i \\text{ 较大（震荡高频）} \\implies g(\\lambda_i) = \\frac{1}{1 + \\alpha\\lambda_i} \\ll 1 \\text{（强烈衰减）}",
+        "key_trick": "同一簇内缓慢变化的语义信号集中在小特征值 $\\lambda_i \\approx 0$ 处，几乎原封不动通过；而孤立突变噪声集中在高特征值区域，被 $1/(1+\\alpha\\lambda_i)$ 压扁。"
+      },
+      {
+        "step": "06",
+        "title": "Neumann 级数展开与“双图滤波”的直接推广",
+        "plain_motivation": "当图规模很大时直接求逆 $(\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}})^{-1}$ 很慢，可用几何级数做迭代近似；同时把这一套完全搬到“特征相关性图 $\\tilde{\\mathbf{L}}_{\\text{feat}}$”上右乘特征矩阵，就得到了双图滤波：",
+        "formula": "(\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}})^{-1} = \\frac{1}{1+\\alpha}\\left(\\mathbf{I} - \\frac{\\alpha}{1+\\alpha}\\tilde{\\mathbf{A}}\\right)^{-1} = \\frac{1}{1+\\alpha}\\sum_{k=0}^{\\infty} \\left(\\frac{\\alpha}{1+\\alpha}\\right)^k \\tilde{\\mathbf{A}}^k",
+        "key_trick": "左乘作用于节点空间去噪，右乘作用于特征空间去噪——DGF 正是用这同一个数学原理同时清洗节点与特征两个维度！"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "构造最简 $2$ 节点连通图（边权 $w_{12}=1$），其拉普拉斯矩阵 $\\tilde{\\mathbf{L}} = \\begin{bmatrix} 1 & -1 \\\\ -1 & 1 \\end{bmatrix}$（特征值为 $\\lambda_1=0$ 对应平滑均值方向 $[1,1]^\\top/\\sqrt{2}$，$\\lambda_2=2$ 对应高频震荡方向 $[1,-1]^\\top/\\sqrt{2}$）。设含噪观测信号 $\\mathbf{x} = [1.0,\\, 0.2]^\\top$（均值 $0.6$，两节点差值 $0.8$），取 $\\alpha = 1$。",
+      "calculation": "矩阵 $\\mathbf{I} + \\tilde{\\mathbf{L}} = \\begin{bmatrix} 2 & -1 \\\\ -1 & 2 \\end{bmatrix}$，其逆矩阵为 $(\\mathbf{I} + \\tilde{\\mathbf{L}})^{-1} = \\frac{1}{3}\\begin{bmatrix} 2 & 1 \\\\ 1 & 2 \\end{bmatrix}$。代入得 $\\mathbf{h}^* = \\frac{1}{3}\\begin{bmatrix} 2\\times 1.0 + 1\\times 0.2 \\\\ 1\\times 1.0 + 2\\times 0.2 \\end{bmatrix} = \\frac{1}{3}\\begin{bmatrix} 2.2 \\\\ 1.4 \\end{bmatrix} \\approx \\begin{bmatrix} 0.733 \\\\ 0.467 \\end{bmatrix}$。",
+      "takeaway": "过滤后均值仍精确等于 $(0.733+0.467)/2 = 0.600$（低频 $\\lambda_1=0$ 增益 $g(0)=1$），而两节点间高频差值从 $0.800$ 精确缩小为 $0.733-0.467 = 0.267 = 0.800 \\times \\frac{1}{1 + 1\\times 2} = \\frac{0.800}{3}$，完美印证频域公式！"
+    },
+    "where_used_in_mvc": "在多视图与多模态属性图聚类中，该推导既是节点图滤波（过滤结构邻域高频噪声）的理论基石，也是 DGF 将去噪算子扩展到“特征相关性图”以压制预训练模型高维特征噪声的数学依据。",
+    "recommended_resources": [
+      {
+        "title": "MIT 18.065 官方课程主页（矩阵分解与图拉普拉斯）",
+        "source": "MIT OpenCourseWare (Gilbert Strang)",
+        "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/",
+        "note": "从对称正定矩阵与最小二乘理解 $(\\mathbf{I}+\\alpha\\mathbf{L})^{-1}$"
+      },
+      {
+        "title": "B站双语检索：MIT 18.065 图拉普拉斯与谱方法",
+        "source": "Bilibili（国内直连 · 双语精译）",
+        "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20图拉普拉斯",
+        "note": "配合字幕直观理解对称矩阵特征分解"
+      },
+      {
+        "title": "Stanford CS224W 官方课程主页",
+        "source": "Stanford University",
+        "url": "http://web.stanford.edu/class/cs224w/",
+        "note": "图信号平滑与 GNN 消息传递的统一视角"
+      },
+      {
+        "title": "Shuman et al., Signal Processing on Graphs (arXiv)",
+        "source": "arXiv 经典综述",
+        "url": "https://arxiv.org/abs/1211.0053",
+        "note": "查阅图傅里叶变换与低通滤波器定义的标准参考"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "双图滤波 (DGF：节点图平滑 + 特征图去噪) 与跨模态对比（最小可运行 PyTorch 核心片段）",
+    "language": "python",
+    "summary": "约 28 行 PyTorch 代码演示如何对节点特征先做 K 步节点邻域低通滤波，再构造特征相关性图拉普拉斯执行闭式特征维去噪，最后计算跨模态对比损失。",
+    "code": "import torch\nimport torch.nn.functional as F\n\ndef dual_graph_filter(X: torch.Tensor, A_norm: torch.Tensor, K: int = 2, alpha: float = 0.5, beta: float = 0.2) -> torch.Tensor:\n    \"\"\"\n    X: [N, D] 单模态节点属性矩阵\n    A_norm: [N, N] 对称归一化邻接矩阵\n    \"\"\"\n    # 1) 节点维低通滤波（近似 (I + alpha * L_node)^(-1)）\n    H = X.clone()\n    gamma = alpha / (1.0 + alpha)\n    for _ in range(K):\n        H = (1.0 - gamma) * X + gamma * (A_norm @ H)\n\n    # 2) 特征维去噪：构造特征余弦相关性图并对特征轴做低通滤波\n    H_col = F.normalize(H.T, dim=-1)                       # [D, N]\n    S_feat = torch.clamp(H_col @ H_col.T, min=0.0)         # [D, D] 特征相似度\n    d_inv_sqrt = torch.rsqrt(S_feat.sum(dim=-1) + 1e-8)\n    L_feat = torch.eye(X.size(1), device=X.device) - (d_inv_sqrt[:, None] * S_feat * d_inv_sqrt[None, :])\n    W_feat = torch.linalg.inv(torch.eye(X.size(1), device=X.device) + beta * L_feat)\n    return H @ W_feat                                      # [N, D] 双图滤波输出\n\ndef cross_modal_infonce(z1: torch.Tensor, z2: torch.Tensor, tau: float = 0.2) -> torch.Tensor:\n    z1, z2 = F.normalize(z1, dim=-1), F.normalize(z2, dim=-1)\n    logits = (z1 @ z2.T) / tau\n    labels = torch.arange(z1.size(0), device=z1.device)\n    return 0.5 * (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels))"
+  },
+  "flashcards": [
+    {
+      "id": "fc_mmag_pain",
+      "tag": "问题本质",
+      "question": "与传统多视图图相比，大模型提取的多模态属性图（MMAG）特征有哪些特殊痛点导致旧方法失效？",
+      "answer": "论文实证指出两大特征：模态间相关性低（low modality-wise correlation），以及特征维度存在剧烈噪声（intense feature-wise noise），因此传统依赖高跨视图相关性的单向节点图滤波表现不佳。"
+    },
+    {
+      "id": "fc_dgf_dual",
+      "tag": "核心机制",
+      "question": "双图滤波（DGF）中的“双图”分别指哪两个图，各自解决什么问题？",
+      "answer": "一方面是传统的节点-节点邻域图（沿样本维做图平滑，抑制局部节点异常）；另一方面是新引入的特征维去噪组件（沿特征维做低通去噪，压制预训练模型输出的高维特征噪声）。"
+    },
+    {
+      "id": "fc_tri_cross",
+      "tag": "对比设计",
+      "question": "DGF 的三元跨对比训练（tri-cross contrastive）包含哪三个对比维度？",
+      "answer": "包含跨模态（modalities）、跨邻域（neighborhoods）与跨社区（communities）三个层级的实例级对比学习，从而同时保证跨模态语义一致、局部图结构保持与全局簇判别力。"
+    },
+    {
+      "id": "fc_gsp_lowpass",
+      "tag": "定理推导",
+      "question": "为什么闭式解 $(\\mathbf{I} + \\alpha \\tilde{\\mathbf{L}})^{-1}$ 在图频域上对应低通滤波器？",
+      "answer": "将其按特征分解展开后，每个频率分量 $\\lambda_i$ 的增益为 $g(\\lambda_i) = \\frac{1}{1 + \\alpha\\lambda_i}$。平滑低频（$\\lambda_i \\approx 0$）增益接近 $1$ 被完整保留，而高频噪声（$\\lambda_i$ 大）被显著衰减。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "在接入 CLIP/LLM 提取的高维多模态特征做聚类前，先在特征维度叠加一次低通去噪滤波，而不是只对样本邻接图做平滑。",
+      "把对比学习的正样本从单纯的“跨模态同一实体”扩展到“邻域 + 社区”多尺度，在模态相关性较弱时用图拓扑补足对齐信号。"
+    ],
+    "critique": [
+      "若直接在 $D \\times D$ 特征维执行矩阵求逆，当高维特征维度 $D$ 极大（如数万维拼接特征）时开销较大，需要降维投影或改用多项式级数近似。",
+      "论文主要针对图结构已知且节点特征完整的多模态属性图；如果图本身存在大量缺失边或部分模态整块缺失，特征图构造会受到偏差影响。"
+    ],
+    "next_ideas": [
+      "【可做实验】在你的多视图/多模态聚类管线中，对预训练骨干提取的特征分别测试“无滤波 vs. 仅节点滤波 vs. 节点+特征双图滤波”的 ACC/NMI 消融曲线。",
+      "【可做实验】用 Neumann 级数迭代替换特征维显式矩阵求逆，测量在 $D \\ge 4096$ 高维特征下的显存与运行时间收益。"
+    ]
+  },
+  "reflection_prompts": [
+    "如果节点特征先经过线性投影降维到 d 维再构造特征图，还是先做特征维去噪再降维，哪一种更能保留真实信号？",
+    "当图存在异配性（即相连节点往往属于不同类别，高频信号反而携带判别信息）时，单纯的低通滤波是否会损害性能？如何改为自适应带通滤波？",
+    "在只有多模态特征而没有显式边结构的普通多模态聚类（MMC）中，能否用 kNN 图 + 特征相关性图直接复用 DGF 思想？"
+  ],
+  "verification": {
+    "source": "OpenAlex",
+    "verified_at": "2026-12-02",
+    "abstract_excerpt": "However, as revealed by our empirical studies, existing multi-view clustering solutions largely rely on the high correlation between attributes across various views and overlook the unique characteristics (e.g., low modality-wise correlation and intense feature-wise noise) of multimodal attributes output by large pre-trained language and vision models in MMAGs, leading to suboptimal clustering performance. Inspired by foregoing empirical observations and our theoretical analyses with graph signal processing, we propose the Dual Graph Filtering (DGF) scheme, which innovatively incorporates a feature-wise denoising component into node representation learning, thereby effectively overcoming the limitations of traditional graph filters adopted in the extant multi-view graph clustering approaches. On top of that, DGF includes a tri-cross contrastive training strategy that employs instance-level contrastive learning across modalities, neighborhoods, and communities for learning robust and discriminative node representations."
+  }
+}

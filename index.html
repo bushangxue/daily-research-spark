@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Research Spark · 每日顶会研究速览</title>
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+  <script src="./vendor/katex/katex.min.js"></script>
+  <script src="./vendor/katex/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --reader-size: 16px;
+      --bg: #F8FAFC;
+      --paper: #FFFFFF;
+      --paper-2: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --hairline: #E2E8F0;
+      --accent: #2563EB;
+      --accent-deep: #1D4ED8;
+      --accent-soft: rgba(37, 99, 235, 0.09);
+      --gold: #B45309;
+      --gold-soft: rgba(180, 83, 9, 0.10);
+      --jade: #0F766E;
+      --jade-soft: rgba(15, 118, 110, 0.10);
+      --code-bg: #0F172A;
+      --code-ink: #F1F5F9;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+    html.dark {
+      --bg: #0B1120;
+      --paper: #111827;
+      --paper-2: #1E293B;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --hairline: #334155;
+      --accent: #60A5FA;
+      --accent-deep: #93C5FD;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --gold: #FBBF24;
+      --gold-soft: rgba(251, 191, 36, 0.14);
+      --jade: #34D399;
+      --jade-soft: rgba(52, 211, 153, 0.14);
+      --code-bg: #090D16;
+      --code-ink: #F1F5F9;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.85;
+      font-size: var(--reader-size);
+    }
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--jade));
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--paper);
+      border-right: 1px solid var(--hairline);
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .spark-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .cron-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      padding: 7px 11px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .cron-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--jade);
+      margin-right: 6px;
+    }
+    .sync-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .search-box {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .archive-list { display: flex; flex-direction: column; gap: 8px; }
+    .archive-item {
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      border-radius: 6px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .archive-item:hover { border-color: var(--accent); }
+    .archive-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      border-left: 3px solid var(--accent);
+    }
+    .archive-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .archive-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.42;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Main Column */
+    .main-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: color-mix(in srgb, var(--bg) 93%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hairline);
+      padding: 12px 34px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .nav-tab:hover { color: var(--ink); background: var(--paper-2); }
+    .nav-tab.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .nav-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .font-switch {
+      display: inline-flex;
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .font-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .font-btn.active { background: var(--accent); color: #FFFFFF; }
+
+    .main {
+      padding: 28px 36px 64px;
+      max-width: 1000px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Editorial Cards */
+    .folio {
+      background: var(--paper);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+    }
+    .folio-hero { border-top: 3px solid var(--accent); }
+    .meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .tag {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--paper-2);
+      color: var(--muted);
+      border: 1px solid var(--hairline);
+    }
+    .tag.venue { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .tag.gold { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+    .tag.jade { background: var(--jade-soft); color: var(--jade); border-color: transparent; }
+    .paper-h1 {
+      margin: 6px 0 8px;
+      font-size: 1.52em;
+      line-height: 1.4;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .authors-line { font-size: 0.86em; color: var(--muted); }
+
+    .btn {
+      border: 1px solid var(--hairline);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.08s, border-color 0.14s, background 0.14s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
+    .btn.primary:hover { background: var(--accent-deep); }
+    .btn.saved { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+    .btn.mastered { background: var(--jade-soft); color: var(--jade); border-color: var(--jade); }
+
+    .chapter-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 0 0 15px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .chapter-num {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 1.2em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .chapter-title { margin: 0; font-size: 1.12em; font-weight: 700; }
+
+    .callout {
+      padding: 14px 18px;
+      background: var(--paper-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .compare-col {
+      padding: 14px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      font-size: 0.92em;
+    }
+    .compare-col.old { border-top: 2px solid var(--muted); background: var(--bg); }
+    .compare-col.new { border-top: 2px solid var(--accent); background: var(--accent-soft); }
+
+    .bridge-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .bridge-panel {
+      padding: 14px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 0.9em;
+    }
+    .bridge-panel h4 { margin: 0 0 8px; font-size: 0.98em; }
+
+    .step-list { display: flex; flex-direction: column; gap: 11px; margin: 12px 0; }
+    .step-row {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--bg);
+    }
+    .step-idx { font-family: Georgia, serif; font-weight: 700; font-size: 1.05em; color: var(--accent); }
+
+    /* KaTeX Equation Frames */
+    .eq-block {
+      margin-top: 12px;
+      padding: 14px 18px;
+      border: 1px solid var(--hairline);
+      background: var(--paper-2);
+      border-radius: 6px;
+    }
+    .eq-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84em;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .eq-render {
+      margin: 10px 0;
+      padding: 8px 10px;
+      background: var(--paper);
+      border-radius: 5px;
+      border: 1px solid var(--hairline);
+      overflow-x: auto;
+    }
+    .katex { font-size: 1.14em !important; }
+    .katex-display { margin: 0.35em 0 !important; }
+
+    /* Undergrad Math & Video Cards */
+    .math-card {
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 16px 18px;
+      background: var(--bg);
+      margin-bottom: 13px;
+    }
+    .math-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bridge-box {
+      font-size: 0.92em;
+      padding: 10px 13px;
+      background: var(--gold-soft);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 4px 4px 0;
+      margin: 8px 0;
+    }
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--hairline);
+    }
+    .res-link {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1px solid var(--hairline);
+      border-radius: 5px;
+      background: var(--paper);
+      font-size: 0.88em;
+      text-decoration: none;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .res-link:hover { border-color: var(--accent); }
+    .res-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    /* Theorem Derivation */
+    .deriv-step {
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 16px 18px;
+      background: var(--bg);
+      margin-bottom: 12px;
+    }
+    .trick-note { font-size: 0.88em; color: var(--gold); margin-top: 7px; font-weight: 600; }
+    .toy-box {
+      padding: 15px 18px;
+      border: 1px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 6px;
+      font-size: 0.93em;
+      margin-top: 14px;
+    }
+
+    /* Code Lab & Flashcards */
+    pre.code-box {
+      margin: 10px 0 0;
+      padding: 16px 18px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+    .kw { color: #93C5FD; font-weight: 600; }
+    .cm { color: #94A3B8; font-style: italic; }
+    .flash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .flash-card {
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 16px 18px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .flash-answer {
+      padding: 11px 13px;
+      border-radius: 5px;
+      background: var(--paper-2);
+      border-left: 3px solid var(--jade);
+      font-size: 0.92em;
+    }
+
+    textarea.notes {
+      width: 100%;
+      min-height: 105px;
+      padding: 12px 14px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.95em;
+      resize: vertical;
+    }
+    textarea.notes:focus { outline: none; border-color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 9px 15px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .compare-grid, .bridge-3col { grid-template-columns: 1fr; }
+      .top-nav, .main { padding-left: 18px; padding-right: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="read-progress" class="read-progress"></div>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand-bar">
+        <div class="brand-left">
+          <div class="spark-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">Daily Research Spark</h1>
+            <div class="brand-sub">每日顶会顶刊研究速览</div>
+          </div>
+        </div>
+        <button id="btn-theme" class="btn" title="切换浅色 / 深色主题">深色</button>
+      </div>
+
+      <div class="cron-row">
+        <span><span class="cron-dot"></span>00:00 每日归档</span>
+        <span id="countdown" style="font-family:Consolas,monospace;">--:--:--</span>
+      </div>
+
+      <div class="sync-row">
+        <button id="btn-export-state" class="btn" title="将收藏、笔记与学习进度导出为 JSON">导出学习进度</button>
+        <button id="btn-import-state" class="btn" title="从导出的 JSON 文件恢复学习进度">导入学习进度</button>
+        <input id="import-file-input" type="file" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <input id="search-box" class="search-box" placeholder="搜索论文 / 顶会 / 定理 / 数学..." />
+      <div id="archive-list" class="archive-list"></div>
+    </aside>
+
+    <div class="main-wrap">
+      <nav class="top-nav">
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-tab="paper">今日论文速览</button>
+          <button class="nav-tab" data-tab="derivation">每日定理推导</button>
+          <button class="nav-tab" data-tab="codelab">核心代码 &amp; 闪卡</button>
+          <button class="nav-tab" data-tab="math">本科数学补课表</button>
+          <button class="nav-tab" data-tab="bookmarks">论文收藏夹</button>
+        </div>
+        <div class="nav-tools">
+          <div class="font-switch" title="调节正文字号">
+            <button class="font-btn active" data-fs="16px">16</button>
+            <button class="font-btn" data-fs="18px">18</button>
+            <button class="font-btn" data-fs="20px">20</button>
+          </div>
+          <span id="nav-status"></span>
+        </div>
+      </nav>
+
+      <main id="main-content" class="main"></main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./data/bundle.js"></script>
+  <script>
+    const STORAGE_KEY = "daily-research-spark-web-state-v1";
+    const VALID_TABS = new Set(["paper", "derivation", "codelab", "math", "bookmarks"]);
+
+    const state = {
+      indexData: null,
+      briefCache: {},
+      studyState: {
+        bookmarks: [],
+        notes: {},
+        math_progress: {},
+        derivation_progress: {},
+        flashcard_progress: {}
+      },
+      activeTab: "paper",
+      selectedDate: null,
+      currentBrief: null,
+      search: "",
+      mathFilter: "all",
+      derivStepMode: false,
+      derivVisibleCount: 1,
+      revealedCards: {},
+      noteTimer: null
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderLatexIn(container) {
+      if (typeof katex !== "undefined") {
+        container.querySelectorAll(".katex-target").forEach(el => {
+          const tex = el.dataset.tex || "";
+          try {
+            katex.render(tex, el, { displayMode: true, throwOnError: false });
+          } catch (_) {
+            el.textContent = tex;
+          }
+        });
+      }
+      if (typeof renderMathInElement !== "undefined") {
+        try {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (_) {}
+      }
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const next = new Date(now);
+      next.setHours(24, 0, 0, 0);
+      const sec = Math.max(0, Math.floor((next - now) / 1000));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      document.getElementById("countdown").textContent = `${h}:${m}:${s}`;
+    }
+
+    function loadStudyStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state.studyState = {
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+          math_progress: parsed.math_progress && typeof parsed.math_progress === "object" ? parsed.math_progress : {},
+          derivation_progress: parsed.derivation_progress && typeof parsed.derivation_progress === "object" ? parsed.derivation_progress : {},
+          flashcard_progress: parsed.flashcard_progress && typeof parsed.flashcard_progress === "object" ? parsed.flashcard_progress : {}
+        };
+      } catch (_) {}
+    }
+
+    function persistStudyState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.studyState));
+      } catch (_) {
+        showToast("浏览器本地存储空间不足，建议导出备份");
+      }
+    }
+
+    function isHttpProtocol() {
+      return location.protocol === "http:" || location.protocol === "https:";
+    }
+
+    async function loadIndexPayload() {
+      if (isHttpProtocol()) {
+        try {
+          const res = await fetch("./data/index.json", { cache: "no-store" });
+          if (res.ok) return await res.json();
+        } catch (_) {}
+      }
+      if (window.__SPARK_BUNDLE__ && window.__SPARK_BUNDLE__.index) {
+        return window.__SPARK_BUNDLE__.index;
+      }
+      return { briefs: [], total_briefs: 0, last_updated: "" };
+    }
+
+    async function loadBriefPayload(dateStr) {
+      if (state.briefCache[dateStr]) return state.briefCache[dateStr];
+      if (isHttpProtocol()) {
+        try {
+          const res = await fetch(`./data/briefs/${encodeURIComponent(dateStr)}.json`, { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            state.briefCache[dateStr] = data;
+            return data;
+          }
+        } catch (_) {}
+      }
+      const bundled = window.__SPARK_BUNDLE__?.briefs?.[dateStr];
+      if (bundled) {
+        state.briefCache[dateStr] = bundled;
+        return bundled;
+      }
+      return null;
+    }
+
+    function syncHash() {
+      if (!state.selectedDate) return;
+      const target = state.activeTab === "paper"
+        ? `#${state.selectedDate}`
+        : `#${state.selectedDate}/${state.activeTab}`;
+      if (location.hash !== target) {
+        history.replaceState(null, "", target);
+      }
+    }
+
+    function parseHash() {
+      const raw = (location.hash || "").replace(/^#/, "").trim();
+      if (!raw) return { date: null, tab: null };
+      const parts = raw.split("/");
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(parts[0]) ? parts[0] : null;
+      const tab = VALID_TABS.has(parts[1]) ? parts[1] : null;
+      return { date, tab };
+    }
+
+    async function loadBrief(dateStr) {
+      state.selectedDate = dateStr;
+      state.derivVisibleCount = 1;
+      const data = await loadBriefPayload(dateStr);
+      if (!data) return;
+      state.currentBrief = data;
+      syncHash();
+      renderSidebar();
+      renderMain();
+    }
+
+    function toggleBookmarkInstant(dateStr) {
+      const idx = state.studyState.bookmarks.indexOf(dateStr);
+      const added = idx < 0;
+      if (added) state.studyState.bookmarks.push(dateStr);
+      else state.studyState.bookmarks.splice(idx, 1);
+      renderSidebar();
+      renderMain();
+      showToast(added ? "已加入论文收藏夹 ★" : "已移出收藏夹");
+      persistStudyState();
+    }
+
+    function toggleMathInstant(mathId) {
+      const cur = state.studyState.math_progress[mathId] === "done";
+      state.studyState.math_progress[mathId] = cur ? "todo" : "done";
+      renderMain();
+      showToast(!cur ? "已标记拿下！" : "已恢复为待补课");
+      persistStudyState();
+    }
+
+    function toggleDerivationInstant(derivId) {
+      const cur = state.studyState.derivation_progress[derivId] === "done";
+      state.studyState.derivation_progress[derivId] = cur ? "todo" : "done";
+      renderMain();
+      showToast(!cur ? "已标记：从 0 推完本定理 ✓" : "已取消完成标记");
+      persistStudyState();
+    }
+
+    function toggleFlashcardMasteredInstant(fcId) {
+      const cur = state.studyState.flashcard_progress[fcId] === "done";
+      state.studyState.flashcard_progress[fcId] = cur ? "todo" : "done";
+      renderMain();
+      showToast(!cur ? "这张闪卡已掌握 ✓" : "已移回待巩固");
+      persistStudyState();
+    }
+
+    function renderSidebar() {
+      const listEl = document.getElementById("archive-list");
+      const briefs = (state.indexData?.briefs || []).filter(b => {
+        if (state.activeTab === "bookmarks" && !state.studyState.bookmarks.includes(b.date)) return false;
+        if (state.search) {
+          const q = state.search.toLowerCase();
+          const hay = `${b.date} ${b.title} ${b.venue} ${b.derivation_title || ""} ${(b.tags || []).join(" ")} ${(b.math_topics || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (!briefs.length) {
+        listEl.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:10px 4px;">暂无匹配条目，换个关键词或去收藏几篇论文吧。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = briefs.map(b => {
+        const isFav = state.studyState.bookmarks.includes(b.date);
+        const active = b.date === state.selectedDate;
+        return `
+          <div class="archive-item ${active ? "active" : ""}" data-date="${escapeHtml(b.date)}">
+            <div class="archive-meta">
+              <span>${escapeHtml(b.date)} · ${escapeHtml(b.venue)}</span>
+              <span style="color:var(--accent);font-weight:700;">${isFav ? "★" : ""}</span>
+            </div>
+            <div class="archive-title">${escapeHtml(b.title)}</div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".archive-item").forEach(el => {
+        el.onclick = () => {
+          if (state.activeTab === "bookmarks" || state.activeTab === "math") {
+            state.activeTab = "paper";
+            updateNavTabs();
+          }
+          loadBrief(el.dataset.date);
+        };
+      });
+    }
+
+    function levelTagClass(level) {
+      if ((level || "").includes("前置")) return "jade";
+      if ((level || "").includes("进阶")) return "gold";
+      return "venue";
+    }
+
+    function renderMathResourceBlock(m) {
+      const isDone = state.studyState.math_progress[m.id] === "done";
+      const videos = m.videos || [];
+      const readings = m.readings || [];
+      return `
+        <div class="math-card">
+          <div class="math-head">
+            <div>
+              <span class="tag ${levelTagClass(m.level)}">${escapeHtml(m.level)}</span>
+              <strong style="margin-left:6px;font-size:1.02em;">${escapeHtml(m.topic)}</strong>
+            </div>
+            <button class="btn ${isDone ? "mastered" : ""}" data-math-toggle="${escapeHtml(m.id)}">
+              ${isDone ? "✓ 已拿下" : "○ 标记拿下"}
+            </button>
+          </div>
+          ${m.undergrad_bridge ? `<div class="bridge-box"><strong>本科衔接指南：</strong>${escapeHtml(m.undergrad_bridge)}</div>` : ""}
+          <div style="font-size:0.93em;margin-bottom:4px;"><strong>论文哪里用到：</strong>${escapeHtml(m.why_needed)}</div>
+          <div style="font-size:0.93em;color:var(--muted);"><strong>学到什么程度：</strong>${escapeHtml(m.target_depth)}</div>
+          ${(videos.length || readings.length) ? `
+            <div class="resource-list">
+              ${videos.map(v => `
+                <a class="res-link" href="${escapeHtml(v.url)}" target="_blank" rel="noopener noreferrer">
+                  <span><span class="res-badge">视频公开课</span><strong>${escapeHtml(v.title)}</strong> · <span style="color:var(--muted);">${escapeHtml(v.source)}</span></span>
+                  <span style="color:var(--accent);font-weight:600;">打开链接 ↗</span>
+                </a>
+                ${v.note ? `<div style="font-size:0.84em;color:var(--muted);padding-left:6px;">↳ ${escapeHtml(v.note)}</div>` : ""}
+              `).join("")}
+              ${readings.map(r => `
+                <a class="res-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+                  <span><span class="res-badge" style="background:var(--gold-soft);color:var(--gold);">${escapeHtml(r.level_tag || "阅读材料")}</span><strong>${escapeHtml(r.title)}</strong></span>
+                  <span style="color:var(--accent);font-weight:600;">打开链接 ↗</span>
+                </a>
+                ${r.note ? `<div style="font-size:0.84em;color:var(--muted);padding-left:6px;">↳ ${escapeHtml(r.note)}</div>` : ""}
+              `).join("")}
+            </div>
+          ` : `<div style="font-size:0.88em;color:var(--muted);margin-top:6px;">推荐资料：${escapeHtml(m.recommended_reading)}</div>`}
+        </div>
+      `;
+    }
+
+    function wireDynamicToggles(container) {
+      container.querySelectorAll("[data-math-toggle]").forEach(btn => {
+        btn.onclick = () => toggleMathInstant(btn.dataset.mathToggle);
+      });
+      container.querySelectorAll("[data-deriv-toggle]").forEach(btn => {
+        btn.onclick = () => toggleDerivationInstant(btn.dataset.derivToggle);
+      });
+      container.querySelectorAll("[data-fc-master]").forEach(btn => {
+        btn.onclick = () => toggleFlashcardMasteredInstant(btn.dataset.fcMaster);
+      });
+    }
+
+    function highlightPython(code) {
+      let esc = escapeHtml(code);
+      esc = esc.replace(/(#[^\n]*)/g, '<span class="cm">$1</span>');
+      esc = esc.replace(/\b(import|from|def|return|with|as|if|else|for|in)\b/g, '<span class="kw">$1</span>');
+      return esc;
+    }
+
+    function renderPaperView(main) {
+      const b = state.currentBrief;
+      if (!b) {
+        main.innerHTML = `<section class="folio"><p>暂未加载论文速览，请先运行 <code>pipeline/build_web.py</code> 同步数据。</p></section>`;
+        return;
+      }
+      const p = b.paper || {};
+      const isFav = state.studyState.bookmarks.includes(b.date);
+      const noteVal = state.studyState.notes[b.date] || "";
+      const rb = b.research_bridge;
+
+      main.innerHTML = `
+        <section class="folio folio-hero">
+          <div class="meta-line">
+            <div class="tag-row">
+              <span class="tag venue">${escapeHtml(p.venue)}</span>
+              <span class="tag">${escapeHtml(b.date)}</span>
+              ${(p.tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
+            </div>
+            <div class="tag-row">
+              <button id="btn-fav" class="btn ${isFav ? "saved" : ""}">${isFav ? "★ 已收藏" : "☆ 收藏"}</button>
+              <a class="btn primary" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">查看原文 ↗</a>
+            </div>
+          </div>
+          <h2 class="paper-h1">${escapeHtml(p.title)}</h2>
+          <div class="authors-line">作者：${escapeHtml((p.authors || []).join(", "))} · 发表时间：${escapeHtml(p.published_date || p.year)}</div>
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">01</span><h3 class="chapter-title">力图解决的问题（Problem &amp; Gap）</h3></div>
+          <div class="callout">${escapeHtml(b.problem?.pain_point)}</div>
+          <ul style="margin:0;padding-left:20px;">
+            ${(b.problem?.existing_limitations || []).map(item => `<li style="margin-bottom:6px;">${escapeHtml(item)}</li>`).join("")}
+          </ul>
+          <div class="compare-grid">
+            <div class="compare-col old"><strong>旧范式局限</strong><div style="margin-top:4px;">${escapeHtml(b.problem?.old_paradigm)}</div></div>
+            <div class="compare-col new"><strong>本文破局点</strong><div style="margin-top:4px;">${escapeHtml(b.problem?.new_paradigm)}</div></div>
+          </div>
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">02</span><h3 class="chapter-title">主要创新思路（Core Idea &amp; Mechanism）</h3></div>
+          <div class="callout">核心直觉：${escapeHtml(b.core_idea?.one_line_intuition)}</div>
+          <div class="step-list">
+            ${(b.core_idea?.steps || []).map(s => `
+              <div class="step-row">
+                <div class="step-idx">${escapeHtml(s.step)}</div>
+                <div>
+                  <div style="font-weight:700;">${escapeHtml(s.title)}</div>
+                  <div style="color:var(--muted);margin-top:2px;">${escapeHtml(s.detail)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          ${(b.core_idea?.key_equations || []).map((eq, idx) => `
+            <div class="eq-block">
+              <div class="eq-head"><span>${escapeHtml(eq.label)}</span><span>(${idx + 1})</span></div>
+              <div class="eq-render"><div class="katex-target" data-tex="${escapeHtml(eq.formula)}"></div></div>
+              <div style="font-size:0.9em;color:var(--muted);">${escapeHtml(eq.explanation)}</div>
+            </div>
+          `).join("")}
+          <p style="margin:14px 0 0;"><strong>为什么有效：</strong>${escapeHtml(b.core_idea?.why_it_works)}</p>
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">03</span><h3 class="chapter-title">本科友好的数学与理论补课路径（MIT / Stanford / B站直连）</h3></div>
+          ${(b.math_foundations || []).map(m => renderMathResourceBlock(m)).join("")}
+        </section>
+
+        ${rb ? `
+          <section class="folio">
+            <div class="chapter-head"><span class="chapter-num">04</span><h3 class="chapter-title">迁移启发与批判性思考（Research Bridge）</h3></div>
+            <div class="bridge-3col">
+              <div class="bridge-panel">
+                <h4 style="color:var(--jade);">可借鉴之处</h4>
+                <ul style="margin:0;padding-left:18px;">${(rb.borrow || []).map(x => `<li style="margin-bottom:5px;">${escapeHtml(x)}</li>`).join("")}</ul>
+              </div>
+              <div class="bridge-panel">
+                <h4 style="color:var(--gold);">潜在局限 / 审稿视角</h4>
+                <ul style="margin:0;padding-left:18px;">${(rb.critique || []).map(x => `<li style="margin-bottom:5px;">${escapeHtml(x)}</li>`).join("")}</ul>
+              </div>
+              <div class="bridge-panel">
+                <h4 style="color:var(--accent);">下一步可试实验</h4>
+                <ul style="margin:0;padding-left:18px;">${(rb.next_ideas || []).map(x => `<li style="margin-bottom:5px;">${escapeHtml(x)}</li>`).join("")}</ul>
+              </div>
+            </div>
+          </section>
+        ` : ""}
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">05</span><h3 class="chapter-title">启发式思考 &amp; 研究笔记</h3></div>
+          <ul style="margin:0 0 12px;padding-left:20px;font-size:0.92em;color:var(--muted);">
+            ${(b.reflection_prompts || []).map(q => `<li style="margin-bottom:4px;">${escapeHtml(q)}</li>`).join("")}
+          </ul>
+          <textarea id="note-box" class="notes" placeholder="随手记下这篇论文对你的多模态聚类实验有什么启发...">${escapeHtml(noteVal)}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+            <span id="note-status" style="font-size:12.5px;color:var(--muted);">输入停止后自动保存至浏览器本地</span>
+            <button id="btn-save-note" class="btn primary">立即保存</button>
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btn-fav").onclick = () => toggleBookmarkInstant(b.date);
+
+      const noteBox = document.getElementById("note-box");
+      const noteStatus = document.getElementById("note-status");
+      const flushNote = () => {
+        state.studyState.notes[b.date] = noteBox.value;
+        noteStatus.textContent = "已保存至本地 ✓";
+        persistStudyState();
+      };
+      noteBox.oninput = () => {
+        noteStatus.textContent = "正在保存笔记...";
+        clearTimeout(state.noteTimer);
+        state.noteTimer = setTimeout(flushNote, 500);
+      };
+      document.getElementById("btn-save-note").onclick = () => {
+        clearTimeout(state.noteTimer);
+        flushNote();
+        showToast("笔记已保存 ✓");
+      };
+
+      wireDynamicToggles(main);
+    }
+
+    function renderDerivationView(main) {
+      const b = state.currentBrief;
+      const d = b?.daily_math_derivation;
+      if (!d) {
+        main.innerHTML = `<section class="folio"><p>当前期尚未包含每日定理推导模块。</p></section>`;
+        return;
+      }
+      const done = state.studyState.derivation_progress[d.id] === "done";
+      const allSteps = d.derivation_steps || [];
+      const shownSteps = state.derivStepMode ? allSteps.slice(0, state.derivVisibleCount) : allSteps;
+
+      main.innerHTML = `
+        <section class="folio folio-hero">
+          <div class="meta-line">
+            <div class="tag-row">
+              <span class="tag venue">${escapeHtml(d.category || "每日定理推导")}</span>
+              <span class="tag gold">${escapeHtml(d.difficulty || "本科基础可懂")}</span>
+              <span class="tag">${escapeHtml(b.date)}</span>
+            </div>
+            <div class="tag-row">
+              <button id="btn-step-mode" class="btn">${state.derivStepMode ? "切换为全览模式" : "逐步揭晓推导"}</button>
+              <button class="btn ${done ? "mastered" : "primary"}" data-deriv-toggle="${escapeHtml(d.id)}">
+                ${done ? "✓ 已亲手推完（点击重置）" : "标记：已从 0 推完本定理"}
+              </button>
+            </div>
+          </div>
+          <h2 class="paper-h1">${escapeHtml(d.title)}</h2>
+          <p style="font-size:0.95em;color:var(--muted);margin:6px 0 0;">${escapeHtml(d.why_famous)}</p>
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">01</span><h3 class="chapter-title">只需要记住这几条前置常识</h3></div>
+          <ul style="margin:0;padding-left:20px;">
+            ${(d.prerequisites || []).map(p => `<li style="margin-bottom:6px;">${escapeHtml(p)}</li>`).join("")}
+          </ul>
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">02</span><h3 class="chapter-title">零跳步推导过程（${shownSteps.length} / ${allSteps.length}）</h3></div>
+          ${shownSteps.map(s => `
+            <div class="deriv-step">
+              <div style="font-weight:700;"><span style="color:var(--accent);margin-right:6px;">STEP ${escapeHtml(s.step)}</span>${escapeHtml(s.title)}</div>
+              <div style="margin-top:6px;">${escapeHtml(s.plain_motivation)}</div>
+              <div class="eq-render"><div class="katex-target" data-tex="${escapeHtml(s.formula)}"></div></div>
+              ${s.key_trick ? `<div class="trick-note">关键技巧：${escapeHtml(s.key_trick)}</div>` : ""}
+            </div>
+          `).join("")}
+
+          ${state.derivStepMode && state.derivVisibleCount < allSteps.length ? `
+            <button id="btn-next-deriv" class="btn primary" style="width:100%;padding:10px;">
+              下一步推导 (${state.derivVisibleCount + 1} / ${allSteps.length}) →
+            </button>
+          ` : ""}
+
+          ${(!state.derivStepMode || state.derivVisibleCount >= allSteps.length) && d.concrete_toy_check ? `
+            <div class="toy-box">
+              <strong>极简数值手算验证（确认公式真的成立）：</strong>
+              <div style="margin-top:5px;">${escapeHtml(d.concrete_toy_check.setup)}</div>
+              <div style="margin-top:5px;">${escapeHtml(d.concrete_toy_check.calculation)}</div>
+              <div style="margin-top:5px;color:var(--muted);">${escapeHtml(d.concrete_toy_check.takeaway)}</div>
+            </div>
+          ` : ""}
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">03</span><h3 class="chapter-title">它在多视图 / 多模态聚类里怎么用？</h3></div>
+          <p style="margin:0 0 12px;">${escapeHtml(d.where_used_in_mvc)}</p>
+          <div class="resource-list">
+            ${(d.recommended_resources || []).map(r => `
+              <a class="res-link" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">
+                <span><span class="res-badge">名校公开课</span><strong>${escapeHtml(r.title)}</strong> · <span style="color:var(--muted);">${escapeHtml(r.source)}</span></span>
+                <span style="color:var(--accent);font-weight:600;">打开链接 ↗</span>
+              </a>
+              ${r.note ? `<div style="font-size:0.84em;color:var(--muted);padding-left:6px;">↳ ${escapeHtml(r.note)}</div>` : ""}
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      document.getElementById("btn-step-mode").onclick = () => {
+        state.derivStepMode = !state.derivStepMode;
+        state.derivVisibleCount = 1;
+        renderMain();
+      };
+      const nextBtn = document.getElementById("btn-next-deriv");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          state.derivVisibleCount = Math.min(allSteps.length, state.derivVisibleCount + 1);
+          renderMain();
+        };
+      }
+      wireDynamicToggles(main);
+    }
+
+    function renderCodeLabAndFlashcardsView(main) {
+      const b = state.currentBrief;
+      if (!b) return;
+      const cl = b.code_lab;
+      const fcs = b.flashcards || [];
+
+      main.innerHTML = `
+        <section class="folio folio-hero">
+          <div class="meta-line">
+            <div>
+              <h2 class="paper-h1" style="margin:0;font-size:1.3em;">${escapeHtml(cl?.title || "核心思想可运行代码片段")}</h2>
+              <div class="authors-line">${escapeHtml(cl?.summary || "用极简 PyTorch 代码把论文公式跑起来")}</div>
+            </div>
+            ${cl?.code ? `<button id="btn-copy-code" class="btn primary">复制代码</button>` : ""}
+          </div>
+          ${cl?.code ? `<pre class="code-box"><code>${highlightPython(cl.code)}</code></pre>` : `<p style="color:var(--muted);">本期暂无代码片段。</p>`}
+        </section>
+
+        <section class="folio">
+          <div class="chapter-head"><span class="chapter-num">02</span><h3 class="chapter-title">主动回忆自测闪卡（Active Recall · 点击翻看答案）</h3></div>
+          <div class="flash-grid">
+            ${fcs.map((fc, idx) => {
+              const revealed = Boolean(state.revealedCards[fc.id]);
+              const mastered = state.studyState.flashcard_progress[fc.id] === "done";
+              return `
+                <div class="flash-card">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                      <span class="tag venue">${escapeHtml(fc.tag || "自测")}</span>
+                      <span style="font-size:12px;color:var(--muted);">Q${idx + 1}</span>
+                    </div>
+                    <div style="font-weight:700;line-height:1.55;">${escapeHtml(fc.question)}</div>
+                  </div>
+                  ${revealed ? `<div class="flash-answer">${escapeHtml(fc.answer)}</div>` : ""}
+                  <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <button class="btn" data-flip-card="${escapeHtml(fc.id)}">${revealed ? "收起答案" : "翻看答案"}</button>
+                    <button class="btn ${mastered ? "mastered" : ""}" data-fc-master="${escapeHtml(fc.id)}">${mastered ? "✓ 已记住" : "○ 标记记住"}</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+
+      const copyBtn = document.getElementById("btn-copy-code");
+      if (copyBtn && cl?.code) {
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(cl.code);
+            showToast("代码已复制到剪贴板 ✓");
+          } catch (_) {
+            showToast("复制失败，请手动选中代码");
+          }
+        };
+      }
+      main.querySelectorAll("[data-flip-card]").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.flipCard;
+          state.revealedCards[id] = !state.revealedCards[id];
+          renderMain();
+        };
+      });
+      wireDynamicToggles(main);
+    }
+
+    function renderMathTabView(main) {
+      const briefs = state.indexData?.briefs || [];
+      const uniqueMap = new Map();
+      briefs.forEach(b => {
+        (b.math_foundations || []).forEach(m => {
+          if (!uniqueMap.has(m.id)) uniqueMap.set(m.id, { ...m, sourceDate: b.date, sourceVenue: b.venue });
+        });
+      });
+      if (state.currentBrief) {
+        (state.currentBrief.math_foundations || []).forEach(m => {
+          uniqueMap.set(m.id, { ...m, sourceDate: state.currentBrief.date, sourceVenue: state.currentBrief.paper?.venue });
+        });
+      }
+      const allItems = Array.from(uniqueMap.values());
+      const doneCount = allItems.filter(x => state.studyState.math_progress[x.id] === "done").length;
+      const filtered = allItems.filter(x => {
+        const isDone = state.studyState.math_progress[x.id] === "done";
+        if (state.mathFilter === "todo") return !isDone;
+        if (state.mathFilter === "done") return isDone;
+        return true;
+      });
+
+      main.innerHTML = `
+        <section class="folio folio-hero">
+          <div class="meta-line">
+            <div>
+              <h2 class="paper-h1" style="margin:0;font-size:1.3em;">本科生友好的数学与理论补课表</h2>
+              <div class="authors-line">全部采用国内直连可访问资源（B站双语公开课 / MIT OCW / Stanford 讲义），已拿下 ${doneCount} / ${allItems.length} 项</div>
+            </div>
+            <div class="tag-row">
+              <button class="btn ${state.mathFilter === "all" ? "primary" : ""}" data-mf="all">全部 (${allItems.length})</button>
+              <button class="btn ${state.mathFilter === "todo" ? "primary" : ""}" data-mf="todo">待补课 (${allItems.length - doneCount})</button>
+              <button class="btn ${state.mathFilter === "done" ? "primary" : ""}" data-mf="done">已拿下 (${doneCount})</button>
+            </div>
+          </div>
+          <div style="margin-top:14px;">
+            ${filtered.length ? filtered.map(m => renderMathResourceBlock(m)).join("") : `<p style="color:var(--muted);">该筛选下暂无条目。</p>`}
+          </div>
+        </section>
+      `;
+
+      main.querySelectorAll("[data-mf]").forEach(btn => {
+        btn.onclick = () => {
+          state.mathFilter = btn.dataset.mf;
+          renderMain();
+        };
+      });
+      wireDynamicToggles(main);
+    }
+
+    function renderBookmarksView(main) {
+      const briefs = (state.indexData?.briefs || []).filter(b =>
+        state.studyState.bookmarks.includes(b.date)
+      );
+      main.innerHTML = `
+        <section class="folio folio-hero">
+          <h2 class="paper-h1" style="margin:0 0 6px;font-size:1.3em;">论文收藏夹（${briefs.length} 篇）</h2>
+          <p class="authors-line" style="margin:0 0 14px;">点击任意收藏卡片可立即回到精读视图，也可直接取消收藏。</p>
+          ${briefs.length ? briefs.map(b => `
+            <div class="math-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <div style="cursor:pointer;" data-open-date="${escapeHtml(b.date)}">
+                <div style="font-size:12.5px;color:var(--accent);font-weight:700;">${escapeHtml(b.date)} · ${escapeHtml(b.venue)}</div>
+                <div style="font-weight:700;margin-top:2px;">${escapeHtml(b.title)}</div>
+                <div style="font-size:0.88em;color:var(--muted);margin-top:2px;">${escapeHtml(b.one_line_intuition)}</div>
+              </div>
+              <button class="btn saved" data-unfav="${escapeHtml(b.date)}">取消收藏</button>
+            </div>
+          `).join("") : `<p style="color:var(--muted);">还没有收藏论文，去「今日论文速览」点击右上角「☆ 收藏」即可加入。</p>`}
+        </section>
+      `;
+      main.querySelectorAll("[data-open-date]").forEach(el => {
+        el.onclick = () => {
+          state.activeTab = "paper";
+          updateNavTabs();
+          loadBrief(el.dataset.openDate);
+        };
+      });
+      main.querySelectorAll("[data-unfav]").forEach(btn => {
+        btn.onclick = () => toggleBookmarkInstant(btn.dataset.unfav);
+      });
+    }
+
+    function renderMain() {
+      const main = document.getElementById("main-content");
+      if (state.activeTab === "derivation") renderDerivationView(main);
+      else if (state.activeTab === "codelab") renderCodeLabAndFlashcardsView(main);
+      else if (state.activeTab === "math") renderMathTabView(main);
+      else if (state.activeTab === "bookmarks") renderBookmarksView(main);
+      else renderPaperView(main);
+
+      renderLatexIn(main);
+
+      const total = state.indexData?.total_briefs || 0;
+      const favs = state.studyState.bookmarks.length;
+      document.getElementById("nav-status").textContent = `收录 ${total} 期 · 收藏 ${favs}`;
+    }
+
+    function updateNavTabs() {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+      syncHash();
+    }
+
+    function applyFontSize(fs) {
+      document.documentElement.style.setProperty("--reader-size", fs);
+      localStorage.setItem("spark-web-font-size", fs);
+      document.querySelectorAll(".font-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.fs === fs);
+      });
+    }
+
+    async function init() {
+      if (localStorage.getItem("spark-web-theme") === "dark") {
+        document.documentElement.classList.add("dark");
+        document.getElementById("btn-theme").textContent = "浅色";
+      }
+      applyFontSize(localStorage.getItem("spark-web-font-size") || "16px");
+      loadStudyStateFromStorage();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      state.indexData = await loadIndexPayload();
+      const briefs = state.indexData?.briefs || [];
+
+      const { date: hashDate, tab: hashTab } = parseHash();
+      if (hashTab) {
+        state.activeTab = hashTab;
+        updateNavTabs();
+      }
+
+      const targetDate = (hashDate && briefs.some(b => b.date === hashDate))
+        ? hashDate
+        : (briefs[0]?.date || null);
+
+      if (targetDate) {
+        await loadBrief(targetDate);
+      } else {
+        renderSidebar();
+        renderMain();
+      }
+    }
+
+    window.addEventListener("scroll", () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const pct = max > 0 ? (doc.scrollTop / max) * 100 : 0;
+      document.getElementById("read-progress").style.width = `${Math.min(100, pct)}%`;
+    });
+
+    document.getElementById("btn-theme").onclick = () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("spark-web-theme", dark ? "dark" : "light");
+      document.getElementById("btn-theme").textContent = dark ? "浅色" : "深色";
+    };
+
+    document.querySelectorAll(".font-btn").forEach(btn => {
+      btn.onclick = () => applyFontSize(btn.dataset.fs);
+    });
+
+    document.getElementById("search-box").oninput = e => {
+      state.search = e.target.value.trim();
+      renderSidebar();
+    };
+
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.onclick = () => {
+        state.activeTab = btn.dataset.tab;
+        updateNavTabs();
+        renderSidebar();
+        renderMain();
+      };
+    });
+
+    document.getElementById("btn-export-state").onclick = () => {
+      const blob = new Blob([JSON.stringify(state.studyState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `research-spark-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("学习进度已导出 ✓");
+    };
+
+    const importInput = document.getElementById("import-file-input");
+    document.getElementById("btn-import-state").onclick = () => importInput.click();
+    importInput.onchange = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        state.studyState = {
+          bookmarks: Array.isArray(parsed.bookmarks) ? parsed.bookmarks : [],
+          notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+          math_progress: parsed.math_progress && typeof parsed.math_progress === "object" ? parsed.math_progress : {},
+          derivation_progress: parsed.derivation_progress && typeof parsed.derivation_progress === "object" ? parsed.derivation_progress : {},
+          flashcard_progress: parsed.flashcard_progress && typeof parsed.flashcard_progress === "object" ? parsed.flashcard_progress : {}
+        };
+        persistStudyState();
+        renderSidebar();
+        renderMain();
+        showToast("学习进度已导入 ✓");
+      } catch (_) {
+        showToast("导入失败：JSON 格式无效");
+      } finally {
+        importInput.value = "";
+      }
+    };
+
+    init();
+  </script>
+</body>
+</html>
