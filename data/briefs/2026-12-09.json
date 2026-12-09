@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-09",
+  "generated_by": "verified_openalex_and_curated",
+  "paper": {
+    "title": "CAFE: Cross-View Adaptive Fusion and Cluster Center Enhancement for Robust Multi-View Clustering",
+    "short_name": "CAFE",
+    "authors": [
+      "Wei Lan",
+      "Yinghao Guo",
+      "Qingfeng Chen",
+      "Shichao Zhang",
+      "Shirui Pan",
+      "Huiyu Zhou",
+      "Yi Pan",
+      "Jie Wen"
+    ],
+    "venue": "IEEE TPAMI 2026",
+    "venue_full": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "year": 2026,
+    "published_date": "2026-06-29",
+    "doi": "https://doi.org/10.1109/tpami.2026.3708284",
+    "url": "https://doi.org/10.1109/tpami.2026.3708284",
+    "tags": [
+      "鲁棒多视图聚类",
+      "双层自适应融合",
+      "簇中心对齐增强",
+      "二阶邻近假负样本修正"
+    ]
+  },
+  "problem": {
+    "pain_point": "近年基于双分支对比学习的多视图聚类方法大多只盯着如何改进“假负样本（False Negatives, FNs）识别”，却忽略了一个更根本的问题：融合视图（fused view）与各个单视图（single views）之间的聚类中心往往没有对齐，同时在空间距离较远但结构相关的样本上仍存在假负样本误判。",
+    "existing_limitations": [
+      "绝大多数对比多视图聚类只做样本级拉近或一阶假负样本过滤，忽略了单视图簇中心与融合视图簇中心之间的对齐关系。",
+      "传统特征融合往往只赋予粗粒度的视图级权重，缺少同时兼顾“视图级 + 样本级”的双重自适应协调机制。",
+      "仅依赖特征空间一阶欧氏/余弦距离去识别假负样本，难以发现特征空间相距较远但图拓扑结构紧密关联的同类样本。"
+    ],
+    "old_paradigm": "粗粒度单层视图融合 + 仅在特征空间一阶邻近度上修正假负样本，缺乏融合视图与单视图簇中心的双向对齐。",
+    "new_paradigm": "提出 CAFE 框架：通过视图级与样本级双权重自适应融合协调一致与互补信息，利用双驱动簇中心增强对齐单视图与融合视图簇中心，并引入二阶邻近图嵌入更精准地修正假负样本。"
+  },
+  "core_idea": {
+    "one_line_intuition": "一边用“视图级 + 样本级”双权重做精细融合，一边把单视图簇中心和融合视图簇中心双向对齐，再借助“朋友的朋友”（二阶邻近图）揪出藏在远处的假负样本。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "视图级与样本级双权重自适应融合",
+        "detail": "设计跨视图自适应融合模块，同时引入视图级（view-level）和样本级（sample-level）双重权重，动态协调跨视图的一致性与互补性信息。"
+      },
+      {
+        "step": "02",
+        "title": "双驱动簇中心增强与对齐",
+        "detail": "在单视图聚类中心与融合视图聚类中心之间建立双向对齐机制，使视图特定判别模式与跨视图共识表征相互校准、强化簇结构。"
+      },
+      {
+        "step": "03",
+        "title": "二阶邻近图嵌入修正假负样本 (FNs)",
+        "detail": "构造二阶邻近图（second-order proximity），通过共享邻居的拓扑相似度识别特征空间相距较远但结构高度相关的样本，从而更精准地剔除假负样本。"
+      },
+      {
+        "step": "04",
+        "title": "完整与不完整基准下的鲁棒聚类",
+        "detail": "在 6 个常用多视图基准数据集上开展实验，在完整多视图与不完整多视图（IMVC）场景下均取得领先性能。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "视图级 + 样本级双权重融合（概念表达）",
+        "formula": "\\mathbf{z}_i^{\\text{fused}} = \\sum_{v=1}^{V} \\alpha_v \\, \\beta_{i,v} \\, \\mathbf{z}_i^{(v)}",
+        "explanation": "视图权重 $\\alpha_v$ 衡量整体模态可靠性，样本权重 $\\beta_{i,v}$ 动态屏蔽个别样本在特定视图上的局部退化或噪声。"
+      },
+      {
+        "label": "Student-t 软分配与 KL 簇中心增强（概念表达）",
+        "formula": "q_{ik} = \\frac{\\left(1 + \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_k\\|_2^2\\right)^{-1}}{\\sum_{k'=1}^{K} \\left(1 + \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_{k'}\\|_2^2\\right)^{-1}}, \\qquad \\mathcal{L}_{\\text{KL}} = \\sum_{i,k} p_{ik} \\log \\frac{p_{ik}}{q_{ik}}",
+        "explanation": "通过 Student-t 核计算样本到簇中心 $\\boldsymbol{\\mu}_k$ 的软分配 $q_{ik}$，并用锐化目标分布 $p_{ik}$ 迭代收紧类内表征。"
+      },
+      {
+        "label": "二阶邻近相似度矩阵（概念表达）",
+        "formula": "\\mathbf{S}^{(2)} = \\tilde{\\mathbf{S}}^{(1)} \\left(\\tilde{\\mathbf{S}}^{(1)}\\right)^\\top",
+        "explanation": "即使样本 $i$ 与 $j$ 直接相似度较低，只要它们拥有大量共同的一阶高相似邻居，二阶邻近度 $S_{ij}^{(2)}$ 依然较高，从而避免误杀假负样本。"
+      }
+    ],
+    "why_it_works": "一阶相似度对跨视图尺度偏移和局部噪声非常敏感，而二阶邻近度（共同邻居结构）具有很强的拓扑鲁棒性；在此基础上，将单视图簇中心与融合视图簇中心对齐，保证了样本级对比与聚类原型级目标同向发力，避免“对比特征分得开但聚类中心漂移”。"
+  },
+  "math_foundations": [
+    {
+      "id": "dec_kl_clustering",
+      "topic": "深度聚类 KL 散度自训练与 Student-t 软分配",
+      "level": "核心数学工具",
+      "undergrad_bridge": "只需大二概率论（KL 散度）和基本求导：把样本到每个簇中心的距离变成柔和的概率 $q_{ik}$，然后把高概率平方放大做成更自信的目标 $p_{ik}$，让 $q$ 去追着 $p$ 跑，簇就会自动越聚越紧！",
+      "why_needed": "理解深度多视图聚类中簇中心增强（Cluster Center Enhancement）与中心对齐的标准数学载体。",
+      "target_depth": "能看懂 Student-t 核 $q_{ik}$ 为什么抗离群点，以及 $p_{ik} = \\frac{q_{ik}^2 / f_k}{\\sum_{k'} q_{ik'}^2 / f_{k'}}$ 如何实现锐化与防空簇。",
+      "videos": [
+        {
+          "title": "B站双语检索：深度嵌入式聚类 (DEC) 与 KL 聚类损失详解",
+          "source": "Bilibili（国内直连）",
+          "url": "https://search.bilibili.com/all?keyword=深度聚类%20DEC%20KL散度",
+          "note": "配合示意图看懂自训练目标分布 $p_{ik}$ 如何收紧簇边界"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Xie et al., Unsupervised Deep Embedding for Clustering Analysis (ICML 2016)",
+          "level_tag": "DEC 奠基论文",
+          "url": "https://arxiv.org/abs/1511.06335",
+          "note": "Student-t 软分配与 KL 散度自训练原始出处"
+        }
+      ],
+      "recommended_reading": "Xie et al. (arXiv:1511.06335)"
+    },
+    {
+      "id": "second_order_proximity",
+      "topic": "图上的二阶邻近度 (Second-Order Proximity)",
+      "level": "核心数学工具",
+      "undergrad_bridge": "只需大一线性代数（矩阵乘法 $\\mathbf{A}\\mathbf{A}^\\top$）：在社交网络里，“两个人没有直接加好友（一阶为 0），但有 10 个共同好友（二阶很高）”，说明他们大概率属于同一个圈子！",
+      "why_needed": "CAFE 专门开发二阶邻近图嵌入，用来发现特征空间较远但结构相关的真实同类样本以修正假负样本。",
+      "target_depth": "理解为什么矩阵乘积 $\\mathbf{S}\\mathbf{S}^\\top$ 的第 $(i,j)$ 项精确度量样本 $i$ 与 $j$ 共享邻居的加权数量。",
+      "videos": [
+        {
+          "title": "B站双语检索：Stanford CS224W 图节点相似性与结构嵌入",
+          "source": "Bilibili（国内直连 · 双语精译）",
+          "url": "https://search.bilibili.com/all?keyword=CS224W%20图神经网络%20中英字幕",
+          "note": "结合 LINE / Node2Vec 理解一阶与二阶邻近度区别"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS224W 官方课程主页",
+          "level_tag": "Stanford 官方主页",
+          "url": "http://web.stanford.edu/class/cs224w/",
+          "note": "查阅共同邻居（Common Neighbors）与图表示学习讲义"
+        }
+      ],
+      "recommended_reading": "Stanford CS224W 图结构相似性讲义"
+    },
+    {
+      "id": "adaptive_dual_weighting",
+      "topic": "视图级与样本级双重注意力/门控加权",
+      "level": "前置直觉",
+      "undergrad_bridge": "视图级权重回答“第 2 个传感器整体靠不靠谱”，样本级权重回答“第 50 个样本在第 2 个传感器上有没有突然遮挡/坏掉”。两层权重相乘，精细到每一个样本的每一个模态！",
+      "why_needed": "对应 CAFE 解决跨视图一致性与互补性协同融合的第一个核心模块。",
+      "target_depth": "理解 Softmax / Sigmoid 门控如何在端到端反传中自动降权低质量视图或离群样本。",
+      "videos": [
+        {
+          "title": "3Blue1Brown 官方 B站空间：深度学习中的注意力与加权",
+          "source": "Bilibili 官方号（中文字幕直连）",
+          "url": "https://space.bilibili.com/88461692",
+          "note": "建立动态权重门控的几何直觉"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS229 官方讲义主页",
+          "level_tag": "Stanford 官方讲义",
+          "url": "https://cs229.stanford.edu/",
+          "note": "回顾 Softmax 概率归一化与梯度性质"
+        }
+      ],
+      "recommended_reading": "Stanford CS229 Softmax 章节"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "student_t_kl_clustering",
+    "title": "从 0 推导：深度聚类 KL 散度自训练（Student-t 软分配与目标分布锐化）",
+    "category": "深度聚类 · 原型自训练基石",
+    "difficulty": "只需大一微积分（商的求导法则与对数函数求导）",
+    "why_famous": "几乎所有端到端深度多视图聚类论文（包括 DEC、IDEC 及各种簇中心增强方法），最后都会把聚类模块写成 $\\operatorname{KL}(P \\| Q)$。搞懂“为什么用 Student-t 分布而不是高斯核”以及“为什么把 $q_{ik}$ 平方除以簇频率 $f_k$ 就能防止簇坍塌”，就能真正看懂深度聚类的优化动力学。",
+    "prerequisites": [
+      "Student-t 分布核（自由度 $\\alpha = 1$）：$q_{ik} = \\frac{\\left(1 + \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_k\\|_2^2\\right)^{-1}}{\\sum_{j=1}^K \\left(1 + \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_j\\|_2^2\\right)^{-1}}$",
+      "KL 散度定义：$\\mathcal{L} = \\operatorname{KL}(P \\| Q) = \\sum_{i=1}^N \\sum_{k=1}^K p_{ik} \\ln \\frac{p_{ik}}{q_{ik}}$",
+      "目标分布锐化定义：令 $f_k = \\sum_{i=1}^N q_{ik}$ 为第 $k$ 簇软规模，$p_{ik} = \\frac{q_{ik}^2 / f_k}{\\sum_{j=1}^K q_{ij}^2 / f_j}$"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "为什么软分配 q_{ik} 用 Student-t 核而不用指数高斯核？",
+        "plain_motivation": "对比高斯核 $\\exp(-d^2)$ 与 Student-t 核 $(1 + d^2)^{-1}$：当某个离群样本距离中心很远（$d$ 很大）时，指数函数 $\\exp(-d^2)$ 会瞬间衰减到 $0$ 导致梯度消失，而多项式长尾 $(1+d^2)^{-1}$ 仍保持稳定梯度：",
+        "formula": "\\frac{\\partial}{\\partial d^2}\\left(1 + d^2\\right)^{-1} = -\\frac{1}{(1 + d^2)^2}, \\qquad d = \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_k\\|_2",
+        "key_trick": "长尾特性让高维空间里各个簇之间在距离度量上保持良好的可微分辨能力，这也是 t-SNE 与 DEC 共用的核心技巧！"
+      },
+      {
+        "step": "02",
+        "title": "目标分布 p_{ik} 的两步构造：先平方锐化，再按簇频率归一化",
+        "plain_motivation": "如果不加改造直接让 $q$ 拟合自己，梯度为 $0$ 学不到东西。DEC 巧妙地做了两步：(1) 把 $q_{ik}$ 平方，让高置信度样本权重变得更高；(2) 除以软簇大小 $f_k = \\sum_i q_{ik}$：",
+        "formula": "p_{ik} = \\frac{q_{ik}^2 / f_k}{\\sum_{j=1}^{K} q_{ij}^2 / f_j}, \\qquad f_k = \\sum_{i=1}^{N} q_{ik}",
+        "key_trick": "除以 $f_k$ 是防止大簇吞并小簇的保险丝：如果某簇太小（$f_k$ 小），除以 $f_k$ 会放大该簇的贡献，防止出现空簇！"
+      },
+      {
+        "step": "03",
+        "title": "展开 KL 散度目标，只保留与可微参数相关的交叉熵项",
+        "plain_motivation": "在当前轮迭代中，固定目标分布 $p_{ik}$（不对其求导），把 $\\mathcal{L} = \\sum_{i,k} p_{ik}(\\ln p_{ik} - \\ln q_{ik})$ 对特征 $\\mathbf{z}_i$ 求梯度：",
+        "formula": "\\nabla_{\\mathbf{z}_i} \\mathcal{L} = -\\sum_{k=1}^{K} p_{ik} \\nabla_{\\mathbf{z}_i} \\ln q_{ik}",
+        "key_trick": "第一项 $p_{ik}\\ln p_{ik}$ 在固定 $p$ 时是常数，求导直接消失！"
+      },
+      {
+        "step": "04",
+        "title": "利用软最大归一化性质求 ln q_{ik} 的梯度",
+        "plain_motivation": "令 $u_{ik} = (1 + \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_k\\|_2^2)^{-1}$，则 $q_{ik} = u_{ik} / \\sum_j u_{ij}$。先算 $\\nabla_{\\mathbf{z}_i} \\ln u_{ik} = -2 u_{ik} (\\mathbf{z}_i - \\boldsymbol{\\mu}_k)$，再套用 log-sum-exp 求导：",
+        "formula": "\\nabla_{\\mathbf{z}_i} \\ln q_{ik} = -2 u_{ik}(\\mathbf{z}_i - \\boldsymbol{\\mu}_k) + \\sum_{j=1}^{K} q_{ij} \\cdot 2 u_{ij}(\\mathbf{z}_i - \\boldsymbol{\\mu}_j)",
+        "key_trick": "由于 $\\sum_k p_{ik} = 1$，把两项乘上 $p_{ik}$ 对 $k$ 求和后，第二项直接提出公共因子！"
+      },
+      {
+        "step": "05",
+        "title": "合并同类项，惊现“吸引力 - 排斥力”物理直觉公式！",
+        "plain_motivation": "把第 4 步结果代入第 3 步并整理 $\\sum_k p_{ik} = 1$，整个梯度瞬间化简为极其优雅的一行：",
+        "formula": "\\nabla_{\\mathbf{z}_i} \\mathcal{L} = 2 \\sum_{k=1}^{K} (p_{ik} - q_{ik}) \\left(1 + \\|\\mathbf{z}_i - \\boldsymbol{\\mu}_k\\|_2^2\\right)^{-1} (\\mathbf{z}_i - \\boldsymbol{\\mu}_k)",
+        "key_trick": "看系数 $(p_{ik} - q_{ik})$：对于高置信主簇，$p_{ik} > q_{ik}$，负梯度把 $\\mathbf{z}_i$ 拉向 $\\boldsymbol{\\mu}_k$；对于次要簇，$p_{ik} < q_{ik}$，负梯度把 $\\mathbf{z}_i$ 推离 $\\boldsymbol{\\mu}_k$！"
+      },
+      {
+        "step": "06",
+        "title": "推广到多视图簇中心对齐（CAFE 视角）",
+        "plain_motivation": "在多视图聚类中，我们既有融合视图软分配 $Q^{\\text{fused}}$，又有各单视图软分配 $Q^{(v)}$。用融合视图构造更可靠的锐化目标 $P^{\\text{fused}}$ 去同时监督单视图与融合视图：",
+        "formula": "\\mathcal{L}_{\\text{align}} = \\operatorname{KL}\\!\\left(P^{\\text{fused}} \\,\\|\\, Q^{\\text{fused}}\\right) + \\sum_{v=1}^{V} \\operatorname{KL}\\!\\left(P^{\\text{fused}} \\,\\|\\, Q^{(v)}\\right)",
+        "key_trick": "这样不仅让每个簇更紧凑，还把所有单视图的簇中心与融合视图簇中心死死对齐在一起！"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "设只有 1 个样本、2 个均衡簇（假设当前 $f_1 = f_2 = 1.0$ 简化计算），软分配预测为 $q = [0.8, 0.2]$。",
+      "calculation": "按锐化公式计算分子：$q_1^2 / f_1 = 0.8^2 = 0.64$，$q_2^2 / f_2 = 0.2^2 = 0.04$。分母之和为 $0.64 + 0.04 = 0.68$。归一化得到目标分布 $p_1 = \\frac{0.64}{0.68} \\approx 0.9412$，$p_2 = \\frac{0.04}{0.68} \\approx 0.0588$。",
+      "takeaway": "原本 $0.80$ 的主簇概率被自动锐化提升到 $0.9412$（$p_1 - q_1 = +0.1412 > 0$，产生向中心拉近的引力）；原本 $0.20$ 的次簇概率被压低到 $0.0588$（$p_2 - q_2 = -0.1412 < 0$，产生推离次簇的斥力）！"
+    },
+    "where_used_in_mvc": "在几乎所有端到端深度多视图聚类（包括 CAFE 的簇中心增强与对齐模块）中，该推导是连接连续表征空间与离散聚类中心的核心桥梁。",
+    "recommended_resources": [
+      {
+        "title": "Xie et al., Unsupervised Deep Embedding for Clustering Analysis (arXiv:1511.06335)",
+        "source": "arXiv 原论文",
+        "url": "https://arxiv.org/abs/1511.06335",
+        "note": "第 3 节完整写出 Student-t 核、目标分布 $p_{ik}$ 与梯度公式"
+      },
+      {
+        "title": "B站双语检索：深度聚类 DEC 损失函数与梯度推导",
+        "source": "Bilibili（国内直连）",
+        "url": "https://search.bilibili.com/all?keyword=深度聚类%20DEC%20梯度推导",
+        "note": "配合数值算例直观感受锐化自训练效果"
+      },
+      {
+        "title": "Stanford CS229 官方讲义主页（K-means 与软聚类 EM）",
+        "source": "Stanford University",
+        "url": "https://cs229.stanford.edu/",
+        "note": "对照传统 EM 软分配理解深度自训练的异同"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "二阶邻近度修正对比 + Student-t 簇中心对齐（PyTorch 最小片段）",
+    "language": "python",
+    "summary": "约 27 行 PyTorch 代码演示如何计算二阶邻近相似度矩阵筛选可靠负样本，并计算 Student-t 软分配与 KL 簇对齐损失。",
+    "code": "import torch\nimport torch.nn.functional as F\n\ndef student_t_and_target(z: torch.Tensor, centers: torch.Tensor):\n    dist_sq = torch.cdist(z, centers).pow(2)                 # [B, K]\n    q = 1.0 / (1.0 + dist_sq)\n    q = q / q.sum(dim=-1, keepdim=True)                      # Student-t 软分配\n    with torch.no_grad():\n        f = q.sum(dim=0, keepdim=True) + 1e-8                # 软簇规模\n        p = (q.pow(2) / f)\n        p = p / p.sum(dim=-1, keepdim=True)                  # 锐化目标分布\n    kl_loss = F.kl_div(q.log(), p, reduction=\"batchmean\")\n    return q, kl_loss\n\ndef second_order_fn_mask(z_fused: torch.Tensor, top_k: int = 5) -> torch.Tensor:\n    \"\"\"利用二阶邻近度识别潜在假负样本（返回 True 表示安全负样本）\"\"\"\n    z_n = F.normalize(z_fused, dim=-1)\n    S1 = torch.clamp(z_n @ z_n.T, min=0.0)\n    S2 = S1 @ S1.T                                           # 二阶共同邻居相似度\n    _, idx = torch.topk(S2, k=min(top_k, z_n.size(0)), dim=-1)\n    fn_mask = torch.zeros_like(S2, dtype=torch.bool).scatter_(1, idx, True)\n    return ~fn_mask"
+  },
+  "flashcards": [
+    {
+      "id": "fc_cafe_gap",
+      "tag": "问题本质",
+      "question": "相比只关注“假负样本识别”的现有对比多视图聚类方法，CAFE 指出了哪两大被忽视的关键点？",
+      "answer": "一是忽视了融合视图与各个单视图之间的聚类中心对齐；二是缺少同时结合样本级与视图级自适应权重的精细融合以及二阶邻近结构对远距离假负样本的识别。"
+    },
+    {
+      "id": "fc_cafe_second_order",
+      "tag": "核心机制",
+      "question": "为什么用“二阶邻近图（second-order proximity）”比一阶相似度更适合修正假负样本？",
+      "answer": "一阶相似度只看两点直接距离，容易漏掉“特征空间距离较远但共享大量共同邻居”的同类样本；二阶邻近度通过邻居交集捕捉结构关联，能有效挽救这类假负样本。"
+    },
+    {
+      "id": "fc_cafe_student_t",
+      "tag": "定理推导",
+      "question": "为什么深度聚类目标分布 $p_{ik} = \\frac{q_{ik}^2 / f_k}{\\sum_j q_{ij}^2 / f_j}$ 要除以软簇规模 $f_k$？",
+      "answer": "除以 $f_k = \\sum_i q_{ik}$ 可以平衡不同簇的样本量贡献，抑制大簇吸干小簇导致空簇/簇坍塌的现象。"
+    },
+    {
+      "id": "fc_cafe_dual_weight",
+      "tag": "融合设计",
+      "question": "CAFE 跨视图自适应融合里的“视图级 + 样本级双权重”各自负责什么？",
+      "answer": "视图级权重评估各个视图整体的信息可靠度，样本级权重进一步适应单个样本在不同视图上的质量波动（包括视图局部退化或缺失）。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "在计算对比损失抑制假负样本时，用二阶邻近矩阵 $\\mathbf{S}\\mathbf{S}^\\top$ 替代单纯一阶余弦相似度，对跨视图尺度偏移更鲁棒。",
+      "把融合视图产生的锐化目标分布 $P^{\\text{fused}}$ 同时用来约束各单视图的软分配 $Q^{(v)}$，实现单视图与融合视图簇中心同步对齐。"
+    ],
+    "critique": [
+      "二阶邻近度需要计算 $N\\times N$ 相似矩阵的平方（或 batch 内计算），当全图计算时复杂度偏高，大规模数据需借助锚点二分图 $\\mathbf{Z}\\mathbf{Z}^\\top$ 来隐式加速二阶传播。",
+      "若高缺失率下某样本仅有单个视图存在且局部特征本身受噪声污染，样本级权重和二阶邻近度可能出现互相误导。"
+    ],
+    "next_ideas": [
+      "【可做实验】在你的多视图对比聚类代码里，把假负样本过滤条件从“一阶余弦阈值”升级为“二阶邻近度 Top-k”，测量 ACC/NMI 与假负样本召回率变化。",
+      "【可做实验】对比“仅约束融合视图 KL 损失”vs.“融合视图 + 单视图双向簇中心对齐 KL 损失”的收敛速度与类间分离度。"
+    ]
+  },
+  "reflection_prompts": [
+    "锚点图（Anchor Graph）矩阵乘积 Z Z^T 本质上就是样本通过共享锚点连接的“二阶邻近度”，能否直接用它以 O(Nm) 复杂度替代 CAFE 的二阶邻近计算？",
+    "在双驱动簇中心对齐中，单视图中心向融合中心靠拢的同时，融合中心是否应该反向吸收高质量单视图的局部几何细节？",
+    "当数据集类别数 K 存在严重长尾不平衡时，除以软簇频率 f_k 的均衡策略是否会过度放大尾类噪声？应如何调整幂次？"
+  ],
+  "verification": {
+    "source": "OpenAlex",
+    "verified_at": "2026-12-09",
+    "abstract_excerpt": "To address this limitation, we present a robust multi-view clustering method (CAFE) based on cross-view adaptive fusion and cluster center enhancement. Specifically, we first design a cross-view adaptive fusion module that incorporates dual weights at both the view level and the sample level, enabling effective coordination of consistent and complementary information across views. Subsequently, we propose a dual-driven cluster center enhancement framework to refine cluster structures. It introduces a dual alignment mechanism between single-view cluster centers and fused-view cluster centers to systematically coordinate view-specific discriminative patterns and cross-view consensus representations. Furthermore, we develop a second-order proximity graph embedding method to more effectively rectify FNs by computing neighborhood similarity."
+  }
+}

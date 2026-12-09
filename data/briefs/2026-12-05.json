@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-05",
+  "generated_by": "verified_openalex_and_curated",
+  "paper": {
+    "title": "Structure-Aware Conditional Diffusion Generation for Incomplete Multi-View Clustering",
+    "short_name": "SACDG",
+    "authors": [
+      "Yuanyang Zhang",
+      "Yijie Lin",
+      "Xinhang Wan",
+      "Jie Xu",
+      "Li Yao",
+      "Weiqing Yan",
+      "Chang Tang"
+    ],
+    "venue": "IEEE TKDE 2026",
+    "venue_full": "IEEE Transactions on Knowledge and Data Engineering",
+    "year": 2026,
+    "published_date": "2026-03-12",
+    "doi": "https://doi.org/10.1109/tkde.2026.3673320",
+    "url": "https://doi.org/10.1109/tkde.2026.3673320",
+    "tags": [
+      "不完整多视图聚类 (IMVC)",
+      "条件扩散生成",
+      "图结构先验",
+      "DDIM 确定性采样"
+    ]
+  },
+  "problem": {
+    "pain_point": "在真实多视图场景中部分视图频繁缺失（IMVC）。现有的插补恢复方法虽然能缓解缺失影响，但普遍存在三大瓶颈：忽略样本间的潜在图结构关系导致插补分布偏移、将缺失插补与聚类目标割裂导致恢复表征缺乏判别力、以及生成式推理效率低下。",
+    "existing_limitations": [
+      "传统插补方法只看单样本跨视图映射，忽略了样本之间的局部邻域结构关系，恢复出的缺失特征容易偏离真实数据流形。",
+      "把“缺失特征恢复”和“聚类学习”拆成两步独立进行，恢复出的表征未必有利于簇边界分离。",
+      "传统扩散模型在推理阶段需要上千步随机采样，在复杂缺失场景下难以兼顾恢复质量与推理速度。"
+    ],
+    "old_paradigm": "脱离样本邻域图与聚类语义做两阶段插补，或使用无结构先验的慢速随机生成模型恢复缺失视图。",
+    "new_paradigm": "提出结构感知条件扩散生成框架（SACDG）：训练时通过交叉注意力注入自适应邻域图先验并用伪标签对齐语义分布；推理时利用跨视图邻接融合引导逆向去噪轨迹并采用确定性 DDIM 高效恢复缺失视图。"
+  },
+  "core_idea": {
+    "one_line_intuition": "用条件扩散模型来“脑补”缺失视图，但不再盲目生成——训练时把局部邻域图结构通过交叉注意力喂给扩散去噪网络、用伪标签拉齐语义；推理时用跨视图融合图引导 DDIM 加速去噪，又快又准地恢复缺失表征。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "自适应邻域图建模结构先验",
+        "detail": "从可观测视图中构建自适应邻域图以刻画样本间的局部流形结构，并将其作为条件先验注入扩散生成过程。"
+      },
+      {
+        "step": "02",
+        "title": "交叉注意力条件扩散噪声预测",
+        "detail": "利用交叉注意力（cross-attention）机制将结构先验融合进噪声预测网络，使扩散模型在去噪过程中具备结构感知的缺失视图生成能力。"
+      },
+      {
+        "step": "03",
+        "title": "伪标签引导的语义分布对齐",
+        "detail": "引入语义分布对齐模块，利用高置信伪标签约束跨视图表征一致性，把“插补生成”与“聚类判别”紧密耦合在一起。"
+      },
+      {
+        "step": "04",
+        "title": "跨视图邻接融合 + DDIM 确定性高效推理",
+        "detail": "推理阶段通过跨视图邻接融合引导逆向去噪轨迹，并采用确定性 DDIM 采样大幅减少采样步数，兼顾恢复精度与推理效率。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "扩散前向加噪闭式表达（概念表达）",
+        "formula": "\\mathbf{z}_t = \\sqrt{\\bar{\\alpha}_t}\\,\\mathbf{z}_0 + \\sqrt{1 - \\bar{\\alpha}_t}\\,\\boldsymbol{\\epsilon}, \\quad \\boldsymbol{\\epsilon} \\sim \\mathcal{N}(\\mathbf{0}, \\mathbf{I})",
+        "explanation": "直接从原始完整表征 $\\mathbf{z}_0$ 一步采样出任意第 $t$ 步加噪状态 $\\mathbf{z}_t$，无需从 $t=1$ 逐步模拟到 $t$。"
+      },
+      {
+        "label": "结构先验交叉注意力去噪目标（概念表达）",
+        "formula": "\\mathcal{L}_{\\text{diff}} = \\mathbb{E}_{\\mathbf{z}_0, \\boldsymbol{\\epsilon}, t}\\!\\left[ \\left\\| \\boldsymbol{\\epsilon} - \\boldsymbol{\\epsilon}_{\\theta}\\!\\left(\\mathbf{z}_t, t, \\operatorname{CrossAttn}(\\mathbf{z}_t, \\mathbf{C}_{\\text{struct}})\\right) \\right\\|_2^2 \\right]",
+        "explanation": "噪声预测网络 $\\boldsymbol{\\epsilon}_\\theta$ 通过交叉注意力读取局部图结构条件 $\\mathbf{C}_{\\text{struct}}$，确保生成的缺失视图落在正确邻域流形上。"
+      },
+      {
+        "label": "DDIM 确定性逆向采样步（概念表达）",
+        "formula": "\\mathbf{z}_{t-1} = \\sqrt{\\bar{\\alpha}_{t-1}}\\,\\hat{\\mathbf{z}}_0(\\mathbf{z}_t) + \\sqrt{1 - \\bar{\\alpha}_{t-1}}\\,\\boldsymbol{\\epsilon}_{\\theta}(\\mathbf{z}_t, t, \\mathbf{C}_{\\text{fused}})",
+        "explanation": "去掉随机噪声项（$\\sigma_t = 0$），借助跨视图融合图条件 $\\mathbf{C}_{\\text{fused}}$ 沿确定性轨迹快速完成缺失视图恢复。"
+      }
+    ],
+    "why_it_works": "普通自编码器插补容易“回归到均值”导致类边界模糊，而无条件扩散又可能生成跑偏到其他簇的样本；SACDG 用邻域图 + 伪标签把扩散轨迹锚定在正确的局部结构与语义簇内，再用 DDIM 确定性采样把推理速度拉回实用水平。"
+  },
+  "math_foundations": [
+    {
+      "id": "ddpm_forward_reverse",
+      "topic": "去噪扩散概率模型 (DDPM) 前向加噪与逆向去噪",
+      "level": "核心数学工具",
+      "undergrad_bridge": "只需大二概率论（独立高斯分布相加的性质：$\\mathcal{N}(0, \\sigma_1^2) + \\mathcal{N}(0, \\sigma_2^2) = \\mathcal{N}(0, \\sigma_1^2 + \\sigma_2^2)$）就能彻底看懂扩散模型是怎么把一张数据慢慢变成纯噪声、再一步步去噪还原的！",
+      "why_needed": "理解 SACDG 训练时如何加噪、预测噪声 $\\boldsymbol{\\epsilon}_\\theta$，以及为什么每步都离不开 $\\sqrt{\\bar{\\alpha}_t}$。",
+      "target_depth": "能独立推导出 $\\mathbf{x}_t = \\sqrt{\\bar{\\alpha}_t}\\mathbf{x}_0 + \\sqrt{1-\\bar{\\alpha}_t}\\boldsymbol{\\epsilon}$ 的闭式递推。",
+      "videos": [
+        {
+          "title": "B站双语检索：扩散模型 (DDPM) 数学推导全解",
+          "source": "Bilibili（国内直连 · 精讲）",
+          "url": "https://search.bilibili.com/all?keyword=扩散模型%20DDPM%20数学推导",
+          "note": "配合公式一步步看清重参数化与噪声预测目标"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Ho et al., Denoising Diffusion Probabilistic Models (NeurIPS 2020)",
+          "level_tag": "DDPM 奠基论文",
+          "url": "https://arxiv.org/abs/2006.11239",
+          "note": "扩散模型标准数学符号与前向闭式解原始出处"
+        }
+      ],
+      "recommended_reading": "Ho et al. (arXiv:2006.11239) 第 2-3 节"
+    },
+    {
+      "id": "ddim_deterministic",
+      "topic": "DDIM 非马尔可夫确定性加速采样",
+      "level": "核心数学工具",
+      "undergrad_bridge": "DDPM 像醉汉下山一样每步都加随机抖动，所以要走 1000 步；DDIM 发现只要保持每一步的边缘分布不变，完全可以把随机抖动系数设成 $0$，变成确定性 ODE 滑梯，20 步就能稳稳落地！",
+      "why_needed": "论文明确指出推理时使用 deterministic DDIM sampling 解决传统生成式插补速度慢的痛点。",
+      "target_depth": "理解 DDIM 为什么能跳步采样且相同初值总能恢复出确定性一致的表征。",
+      "videos": [
+        {
+          "title": "B站检索：DDIM 加速采样原理与公式推导",
+          "source": "Bilibili（国内直连）",
+          "url": "https://search.bilibili.com/all?keyword=DDIM%20原理%20推导",
+          "note": "对比 DDPM 与 DDIM 逆向更新公式的区别"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Song et al., Denoising Diffusion Implicit Models (ICLR 2021)",
+          "level_tag": "DDIM 原论文",
+          "url": "https://arxiv.org/abs/2010.02502",
+          "note": "理解确定性逆向轨迹与跳步加速公式"
+        }
+      ],
+      "recommended_reading": "Song et al. (arXiv:2010.02502)"
+    },
+    {
+      "id": "cross_attention_cond",
+      "topic": "交叉注意力 (Cross-Attention) 条件注入机制",
+      "level": "前置直觉",
+      "undergrad_bridge": "只需大一线性代数（矩阵乘法与 Softmax）：待去噪的缺失特征当 Query 去“提问”，图邻域结构先验当 Key/Value 提供“参考答案”，按相似度加权把图结构信息精准填进特征里。",
+      "why_needed": "SACDG 用 cross-attention 把局部邻域图结构先验注入扩散噪声预测网络。",
+      "target_depth": "能写出 $\\operatorname{Softmax}(QK^\\top/\\sqrt{d})V$ 中 $Q, K, V$ 各自来自哪个模态/结构。",
+      "videos": [
+        {
+          "title": "B站双语检索：Transformer 与 Attention 机制直观解析",
+          "source": "Bilibili（国内直连 · 双语精译）",
+          "url": "https://search.bilibili.com/all?keyword=Transformer%20注意力机制%20直观",
+          "note": "快速建立 Query/Key/Value 信息检索的几何画面"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Vaswani et al., Attention Is All You Need (NeurIPS 2017)",
+          "level_tag": "经典论文",
+          "url": "https://arxiv.org/abs/1706.03762",
+          "note": "Scaled Dot-Product Attention 标准定义"
+        }
+      ],
+      "recommended_reading": "Attention Is All You Need (arXiv:1706.03762)"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "ddpm_forward_closed_form",
+    "title": "从 0 推导：扩散模型前向加噪闭式解（重参数化与 $\\sqrt{\\bar{\\alpha}_t}$ 递推）",
+    "category": "生成式模型 · 扩散概率核心定理",
+    "difficulty": "只需大二概率论（独立高斯随机变量之和的均值与方差）",
+    "why_famous": "为什么扩散模型训练时不需要像仿真器那样从 $t=0$ 一步步加噪到 $t=1000$，而是可以随机挑一个 $t$ 直接一步生成 $\\mathbf{x}_t$？全靠这条只需高斯方差可加性就能推出来的闭式解！",
+    "prerequisites": [
+      "重参数化技巧（Reparameterization）：若 $X \\sim \\mathcal{N}(\\mu, \\sigma^2 \\mathbf{I})$，则可写为 $X = \\mu + \\sigma \\boldsymbol{\\epsilon}$，其中 $\\boldsymbol{\\epsilon} \\sim \\mathcal{N}(\\mathbf{0}, \\mathbf{I})$",
+      "独立高斯叠加铁律：若 $\\boldsymbol{\\epsilon}_1, \\boldsymbol{\\epsilon}_2 \\stackrel{\\text{i.i.d.}}{\\sim} \\mathcal{N}(\\mathbf{0}, \\mathbf{I})$，则 $a\\boldsymbol{\\epsilon}_1 + b\\boldsymbol{\\epsilon}_2 \\sim \\mathcal{N}(\\mathbf{0}, (a^2 + b^2)\\mathbf{I})$",
+      "单步前向转移核定义：$q(\\mathbf{x}_t \\mid \\mathbf{x}_{t-1}) = \\mathcal{N}(\\mathbf{x}_t; \\sqrt{\\alpha_t}\\,\\mathbf{x}_{t-1},\\, (1 - \\alpha_t)\\mathbf{I})$，其中 $\\alpha_t = 1 - \\beta_t \\in (0, 1)$"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "把第 t 步和第 t-1 步写成重参数化显式形式",
+        "plain_motivation": "根据单步加噪定义，先把 $\\mathbf{x}_t$ 和 $\\mathbf{x}_{t-1}$ 分别用标准正态噪声 $\\boldsymbol{\\epsilon}_{t}, \\boldsymbol{\\epsilon}_{t-1} \\sim \\mathcal{N}(\\mathbf{0}, \\mathbf{I})$ 写出来：",
+        "formula": "\\mathbf{x}_t = \\sqrt{\\alpha_t}\\,\\mathbf{x}_{t-1} + \\sqrt{1 - \\alpha_t}\\,\\boldsymbol{\\epsilon}_t, \\qquad \\mathbf{x}_{t-1} = \\sqrt{\\alpha_{t-1}}\\,\\mathbf{x}_{t-2} + \\sqrt{1 - \\alpha_{t-1}}\\,\\boldsymbol{\\epsilon}_{t-1}",
+        "key_trick": "注意两个系数平方和 $\\alpha_t + (1 - \\alpha_t) = 1$：这就是为什么每次缩放信号的同时刚好补足方差，使信号总能量守恒！"
+      },
+      {
+        "step": "02",
+        "title": "把第 t-1 步代入第 t 步展开",
+        "plain_motivation": "直接把 $\\mathbf{x}_{t-1}$ 的表达式塞进 $\\mathbf{x}_t$ 里，看看 $\\mathbf{x}_{t-2}$ 和两个独立噪声怎么组合：",
+        "formula": "\\mathbf{x}_t = \\sqrt{\\alpha_t \\alpha_{t-1}}\\,\\mathbf{x}_{t-2} + \\underbrace{\\sqrt{\\alpha_t(1 - \\alpha_{t-1})}\\,\\boldsymbol{\\epsilon}_{t-1} + \\sqrt{1 - \\alpha_t}\\,\\boldsymbol{\\epsilon}_t}_{\\text{两个独立零均值高斯之和}}",
+        "key_trick": "不要分别保留两个噪声，利用独立高斯可加性把它们合并成一个等价的标准高斯！"
+      },
+      {
+        "step": "03",
+        "title": "计算合并后的噪声总方差（惊人的消去！）",
+        "plain_motivation": "因为 $\\boldsymbol{\\epsilon}_{t-1}$ 与 $\\boldsymbol{\\epsilon}_t$ 互相独立，合并后新噪声的方差等于两个系数平方之和：",
+        "formula": "\\sigma_{\\text{sum}}^2 = \\alpha_t(1 - \\alpha_{t-1}) + (1 - \\alpha_t) = \\alpha_t - \\alpha_t\\alpha_{t-1} + 1 - \\alpha_t = 1 - \\alpha_t\\alpha_{t-1}",
+        "key_trick": "中间的 $+\\alpha_t$ 和 $-\\alpha_t$ 完美抵消！于是两步加噪合起来等价于 $\\mathbf{x}_t = \\sqrt{\\alpha_t\\alpha_{t-1}}\\,\\mathbf{x}_{t-2} + \\sqrt{1 - \\alpha_t\\alpha_{t-1}}\\,\\bar{\\boldsymbol{\\epsilon}}$！"
+      },
+      {
+        "step": "04",
+        "title": "数学归纳法一路递推到原始干净数据 x0",
+        "plain_motivation": "定义累积乘积 $\\bar{\\alpha}_t := \\prod_{s=1}^{t} \\alpha_s$。重复第 2-3 步直到递推至 $\\mathbf{x}_0$，所有中间噪声全部合并成一个标准高斯 $\\boldsymbol{\\epsilon} \\sim \\mathcal{N}(\\mathbf{0}, \\mathbf{I})$：",
+        "formula": "\\mathbf{x}_t = \\sqrt{\\bar{\\alpha}_t}\\,\\mathbf{x}_0 + \\sqrt{1 - \\bar{\\alpha}_t}\\,\\boldsymbol{\\epsilon} \\iff q(\\mathbf{x}_t \\mid \\mathbf{x}_0) = \\mathcal{N}\\!\\left(\\mathbf{x}_t; \\sqrt{\\bar{\\alpha}_t}\\,\\mathbf{x}_0,\\, (1 - \\bar{\\alpha}_t)\\mathbf{I}\\right)",
+        "key_trick": "无论 $t = 500$ 还是 $t = 1000$，训练时只需采样一次 $\\boldsymbol{\\epsilon}$ 就能一步到位算出 $\\mathbf{x}_t$！"
+      },
+      {
+        "step": "05",
+        "title": "考察极端边界 t -> infinity 时分布的演化",
+        "plain_motivation": "由于每步 $\\alpha_s \\in (0, 1)$，当步数 $t$ 足够大时，连乘 $\\bar{\\alpha}_t \\to 0$：",
+        "formula": "\\bar{\\alpha}_t \\to 0 \\implies \\sqrt{\\bar{\\alpha}_t}\\,\\mathbf{x}_0 \\to \\mathbf{0}, \\quad \\sqrt{1 - \\bar{\\alpha}_t} \\to 1 \\implies q(\\mathbf{x}_t \\mid \\mathbf{x}_0) \\to \\mathcal{N}(\\mathbf{0}, \\mathbf{I})",
+        "key_trick": "这说明无论原始多模态特征分布多复杂，加噪到最后都会变成纯净的标准高斯白噪声——推理时就能从纯噪声出发反向生成！"
+      },
+      {
+        "step": "06",
+        "title": "反解干净样本估计，直接导出 DDIM 采样雏形",
+        "plain_motivation": "只要神经网络 $\\boldsymbol{\\epsilon}_\\theta(\\mathbf{x}_t, t, \\mathbf{c})$ 学会了预测噪声 $\\boldsymbol{\\epsilon}$，把第 4 步公式移项，立刻就能在任意时刻估算原始干净表征 $\\hat{\\mathbf{x}}_0$：",
+        "formula": "\\hat{\\mathbf{x}}_0 = \\frac{\\mathbf{x}_t - \\sqrt{1 - \\bar{\\alpha}_t}\\,\\boldsymbol{\\epsilon}_{\\theta}(\\mathbf{x}_t, t, \\mathbf{c})}{\\sqrt{\\bar{\\alpha}_t}}",
+        "key_trick": "SACDG 在逆向每一步都利用这个 $\\hat{\\mathbf{x}}_0$ 结合融合图条件引导 DDIM 确定性跳转到下一步 $\\mathbf{x}_{t-1}$！"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "设一维干净信号 $x_0 = 2.0$，两步噪声调度参数为 $\\alpha_1 = 0.8$、$\\alpha_2 = 0.5$（则 $\\bar{\\alpha}_2 = 0.8 \\times 0.5 = 0.4$）。",
+      "calculation": "按两步递推计算 $x_2$ 的均值与方差：第 1 步 $\\mathbb{E}[x_1] = \\sqrt{0.8}\\,x_0$，方差 $\\operatorname{Var}(x_1) = 1 - 0.8 = 0.2$；第 2 步 $\\mathbb{E}[x_2] = \\sqrt{0.5}\\,\\mathbb{E}[x_1] = \\sqrt{0.4}\\,x_0$，方差 $\\operatorname{Var}(x_2) = (\\sqrt{0.5})^2 \\cdot 0.2 + (1 - 0.5) = 0.1 + 0.5 = 0.6$。对比闭式解：$1 - \\bar{\\alpha}_2 = 1 - 0.4 = 0.6$，均值 $\\sqrt{0.4}\\,x_0$。",
+      "takeaway": "两步渐进加噪的均值 $\\sqrt{0.4}\\,x_0$ 与方差 $0.6$ 与一步闭式解完全一致，验证了 $\\sqrt{\\bar{\\alpha}_t}$ 递推公式精确无误。"
+    },
+    "where_used_in_mvc": "在基于生成式扩散的不完整多视图聚类（如 SACDG）中，该闭式解支撑了可观测视图表征上的结构条件噪声预测训练，以及推理阶段的 DDIM 缺失视图快速恢复。",
+    "recommended_resources": [
+      {
+        "title": "Ho et al., Denoising Diffusion Probabilistic Models (arXiv:2006.11239)",
+        "source": "arXiv 原始论文",
+        "url": "https://arxiv.org/abs/2006.11239",
+        "note": "第 2 节完整写出前向递推与逆向去噪公式"
+      },
+      {
+        "title": "Song et al., Denoising Diffusion Implicit Models (arXiv:2010.02502)",
+        "source": "arXiv 原始论文",
+        "url": "https://arxiv.org/abs/2010.02502",
+        "note": "理解如何从本推导第 6 步的 $\\hat{\\mathbf{x}}_0$ 构造确定性 DDIM 采样"
+      },
+      {
+        "title": "B站双语检索：DDPM 扩散模型公式逐行推导",
+        "source": "Bilibili（国内直连）",
+        "url": "https://search.bilibili.com/all?keyword=DDPM%20公式推导",
+        "note": "配合高斯分布性质演示直观理解重参数化"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "结构条件扩散前向加噪 + 确定性 DDIM 逆向恢复（PyTorch 最小片段）",
+    "language": "python",
+    "summary": "约 26 行 PyTorch 代码演示前向一步闭式加噪采样，以及推理时已知去噪网络预测噪声后执行 DDIM 确定性缺失视图恢复步。",
+    "code": "import torch\nimport torch.nn.functional as F\n\ndef forward_diffuse(z0: torch.Tensor, alpha_bar_t: torch.Tensor):\n    \"\"\"一步闭式前向加噪: z_t = sqrt(alpha_bar_t)*z0 + sqrt(1-alpha_bar_t)*eps\"\"\"\n    eps = torch.randn_like(z0)\n    zt = torch.sqrt(alpha_bar_t) * z0 + torch.sqrt(1.0 - alpha_bar_t) * eps\n    return zt, eps\n\ndef ddim_step(zt: torch.Tensor, eps_pred: torch.Tensor, alpha_bar_t: float, alpha_bar_prev: float) -> torch.Tensor:\n    \"\"\"确定性 DDIM 采样步 (eta=0)，用结构先验引导恢复缺失视图\"\"\"\n    z0_hat = (zt - ((1.0 - alpha_bar_t) ** 0.5) * eps_pred) / (alpha_bar_t ** 0.5)\n    zt_prev = (alpha_bar_prev ** 0.5) * z0_hat + ((1.0 - alpha_bar_prev) ** 0.5) * eps_pred\n    return zt_prev\n\ndef diffusion_train_loss(denoise_net, z0: torch.Tensor, struct_cond: torch.Tensor, alpha_bar_t: torch.Tensor) -> torch.Tensor:\n    zt, eps = forward_diffuse(z0, alpha_bar_t)\n    eps_pred = denoise_net(zt, struct_cond)\n    return F.mse_loss(eps_pred, eps)"
+  },
+  "flashcards": [
+    {
+      "id": "fc_sacdg_pain",
+      "tag": "问题本质",
+      "question": "相比传统 IMVC 插补方法，SACDG 指出旧方法哪三个核心缺陷？",
+      "answer": "一、忽略样本间潜在结构关系导致恢复偏离真实分布；二、把插补与聚类解耦降低判别力；三、推理效率低，难以兼顾恢复质量与采样速度。"
+    },
+    {
+      "id": "fc_sacdg_prior",
+      "tag": "核心机制",
+      "question": "SACDG 如何在扩散模型训练与推理中分别引入图结构信息？",
+      "answer": "训练时构建自适应邻域图并通过交叉注意力注入噪声预测网络；推理时通过跨视图邻接融合来引导逆向去噪轨迹。"
+    },
+    {
+      "id": "fc_sacdg_ddim",
+      "tag": "加速采样",
+      "question": "为什么推理阶段采用确定性 DDIM 采样对 IMVC 任务特别合适？",
+      "answer": "一方面显著减少采样步数、提升推理速度；另一方面确定性采样消除了每次随机生成带来的方差波动，使恢复出的缺失表征在下游聚类中更稳定。"
+    },
+    {
+      "id": "fc_ddpm_closed",
+      "tag": "定理推导",
+      "question": "前向加噪公式 $\\mathbf{x}_t = \\sqrt{\\bar{\\alpha}_t}\\mathbf{x}_0 + \\sqrt{1-\\bar{\\alpha}_t}\\boldsymbol{\\epsilon}$ 为什么不需要迭代计算 $t$ 次？",
+      "answer": "因为每步转移都是线性高斯分布，利用独立高斯随机变量相加方差等于系数平方和的性质，中间交叉项恰好消去，可以直接归纳出累积乘积 $\\bar{\\alpha}_t = \\prod_{s=1}^t \\alpha_s$ 的一步闭式解。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "在做缺失视图插补时，把“样本间邻域图结构”作为条件先验通过 Cross-Attention 注入生成器，避免单样本映射导致流形偏离。",
+      "生成式缺失恢复推理直接切换为低步数确定性 DDIM，兼顾聚类稳定性与运行速度。"
+    ],
+    "critique": [
+      "在极端高缺失率（如 70% 以上视图缺失）下，仅靠可观测视图构建自适应邻域图本身可能失真，条件先验的质量会直接影响扩散轨迹。",
+      "交叉注意力与扩散网络相比纯线性/MLP 插补显存占用更高，在大规模 $N > 30{,}000$ 数据集上需配合 mini-batch 子图采样。"
+    ],
+    "next_ideas": [
+      "【可做实验】在你的 IMVC 基准（如 30%、50%、70% 缺失率）上，对比“均值/MLP 插补 vs. 条件扩散 + DDIM (10步)”的恢复质量与 ACC/NMI。",
+      "【可做实验】消融交叉注意力注入邻域图 vs. 无图条件扩散，定量观测图先验在高缺失率下的收益。"
+    ]
+  },
+  "reflection_prompts": [
+    "如果在缺失率很高的情况下构造初始邻域图不可靠，能否在扩散迭代过程中动态更新融合邻接矩阵？",
+    "DDIM 采样步数（如 5 步、10 步、50 步）对最终聚类 ACC/NMI 的边际收益曲线是怎样的？",
+    "与直接用图注意力网络（GAT）做单步特征插补相比，多步条件扩散生成在多峰分布（如类内存在多个子簇）上有什么独特优势？"
+  ],
+  "verification": {
+    "source": "OpenAlex",
+    "verified_at": "2026-12-05",
+    "abstract_excerpt": "To address these issues, we propose a Structure-Aware Conditional Diffusion Generation (SACDG) framework. During training, SACDG first models local structural relationships via adaptive neighborhood graphs and injects them as conditional priors into the diffusion model, where a cross-attention mechanism integrates these priors into the noise prediction process to learn structure-aware generative capability. Meanwhile, a semantic distribution alignment module is introduced to leverage pseudo-labels for enforcing cross-view consistency, thereby enhancing semantic discriminability. During inference, SACDG integrates cross-view structural information through cross-view adjacency fusion to guide the reverse denoising trajectory, and employs deterministic DDIM sampling to efficiently and stably recover the representations of missing views."
+  }
+}

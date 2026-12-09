@@ -1,0 +1,345 @@
+{
+  "date": "2026-12-07",
+  "generated_by": "verified_crossref_and_curated",
+  "paper": {
+    "title": "Wasserstein-Aligned Hyperbolic Multi-View Clustering",
+    "short_name": "WAH",
+    "authors": [
+      "Rui Wang",
+      "Yuting Jiang",
+      "Xiaoqing Luo",
+      "Xiao-Jun Wu",
+      "Nicu Sebe",
+      "Ziheng Chen"
+    ],
+    "venue": "AAAI 2026",
+    "venue_full": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "year": 2026,
+    "published_date": "2026-03-14",
+    "doi": "https://doi.org/10.1609/aaai.v40i31.39851",
+    "url": "https://doi.org/10.1609/aaai.v40i31.39851",
+    "tags": [
+      "多视图聚类 (MVC)",
+      "双曲表征学习",
+      "洛伦兹流形",
+      "切片 Wasserstein 距离"
+    ]
+  },
+  "problem": {
+    "pain_point": "多视图数据天然存在层次化语义结构与跨视图表征鸿沟，现有双曲多视图聚类方法虽能缓解欧氏空间的层次压缩问题，但往往只关注实例级（instance-level）局部对齐而忽略全局语义分布一致性，导致模型容易受到视图特有噪声与跨视图差异的干扰。",
+    "existing_limitations": [
+      "传统欧氏空间多视图聚类难以在不失真的情况下嵌入树状或层次化的类簇语义结构。",
+      "现有的双曲多视图聚类方法主要在单个样本配对层面做实例级对齐，忽略了不同视图在流形上的全局语义分布一致性。",
+      "一旦存在视图特有噪声（view-specific noise）或跨视图语义偏差，纯实例级对齐会把局部错配与噪声直接放大，削弱聚类鲁棒性。"
+    ],
+    "old_paradigm": "在欧氏空间直接融合，或在双曲空间仅执行实例级局部对齐，缺乏对跨视图全局流形分布与软语义一致性的联合约束。",
+    "new_paradigm": "在洛伦兹流形（Lorentz manifold）上为各视图构建双曲编码器进行层次化语义建模，并引入双曲切片 Wasserstein 距离对齐跨视图全局分布，再辅以软聚类分配实现跨视图语义一致。"
+  },
+  "core_idea": {
+    "one_line_intuition": "与其在双曲空间里只盯着单个样本对做脆弱的“点对点硬拉近”，不如用洛伦兹流形承载层次结构，再用双曲切片 Wasserstein 距离把各视图的整体流形分布对齐，最后通过软聚类分配统一跨视图语义。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "视图特定洛伦兹双曲编码",
+        "detail": "为每个视图配备独立的双曲编码器，将各视图特征嵌入负常曲率洛伦兹流形 $\\mathbb{L}_K^d$，在保持视图特有信息的同时显式建模数据的层次化语义结构。"
+      },
+      {
+        "step": "02",
+        "title": "双曲切片 Wasserstein 全局分布对齐",
+        "detail": "引入基于双曲切片 Wasserstein 距离（Hyperbolic Sliced-Wasserstein）的全局语义损失，在流形测地/极限球投影方向上对齐不同视图的整体特征分布，抑制局部噪声干扰。"
+      },
+      {
+        "step": "03",
+        "title": "软聚类分配强化跨视图语义一致",
+        "detail": "在对齐后的双曲流形表征上计算软聚类分配概率，鼓励不同视图对同一潜在语义簇产生一致的概率分布输出。"
+      },
+      {
+        "step": "04",
+        "title": "联合优化与 SOTA 聚类表现",
+        "detail": "将跨视图分布对齐与软聚类语义约束协同优化，在多个基准数据集上取得 SOTA（最先进）的聚类性能。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "洛伦兹双曲流形与测地距离（概念表达）",
+        "formula": "\\mathbb{L}_K^d = \\left\\{ \\mathbf{x} \\in \\mathbb{R}^{d+1} : \\langle \\mathbf{x}, \\mathbf{x} \\rangle_{\\mathcal{L}} = -\\frac{1}{K},\\; x_0 > 0 \\right\\}, \\qquad d_{\\mathcal{L}}(\\mathbf{x}, \\mathbf{y}) = \\frac{1}{\\sqrt{K}} \\operatorname{arcosh}\\!\\left(-K \\langle \\mathbf{x}, \\mathbf{y} \\rangle_{\\mathcal{L}}\\right)",
+        "explanation": "其中洛伦兹内积定义为 $\\langle \\mathbf{x}, \\mathbf{y} \\rangle_{\\mathcal{L}} = -x_0 y_0 + \\sum_{i=1}^d x_i y_i$，$K > 0$ 为曲率绝对值。相比庞加莱球模型，洛伦兹模型在数值计算与指数映射梯度反传上更稳定。"
+      },
+      {
+        "label": "双曲切片 Wasserstein 全局对齐损失（概念表达）",
+        "formula": "\\operatorname{HSW}_p^p\\!\\left(\\mu^{(u)}, \\mu^{(v)}\\right) = \\mathbb{E}_{\\boldsymbol{\\theta} \\sim \\operatorname{Unif}(\\mathbb{S}^{d-1})} \\!\\left[ W_p^p\\!\\left( (\\pi_{\\boldsymbol{\\theta}})_{\\#} \\mu^{(u)},\\; (\\pi_{\\boldsymbol{\\theta}})_{\\#} \\mu^{(v)} \\right) \\right]",
+        "explanation": "通过映射 $\\pi_{\\boldsymbol{\\theta}}$ 将洛伦兹流形上的视图分布 $\\mu^{(u)}, \\mu^{(v)}$ 投影到一维双曲测地线或极限球坐标上，再借助一维 Wasserstein 排序闭式解高效度量跨视图全局分布差异。"
+      },
+      {
+        "label": "全局分布对齐与软聚类联合目标（概念表达）",
+        "formula": "\\mathcal{L}_{\\text{total}} = \\mathcal{L}_{\\text{HSW}} + \\lambda \\mathcal{L}_{\\text{cluster}}",
+        "explanation": "$\\mathcal{L}_{\\text{HSW}}$ 保证跨视图在双曲流形上的整体语义分布对齐，$\\mathcal{L}_{\\text{cluster}}$ 驱动软聚类分配保持跨视图一致性，两者互补以避免视图特有噪声破坏聚类边界。"
+      }
+    ],
+    "why_it_works": "双曲流形的体积随半径呈指数级增长，天然适合无失真地容纳层次化的类簇语义；在此基础上，切片 Wasserstein 距离从“全局概率分布”而非“脆弱单点配对”层面拉齐不同视图，再结合软聚类分配进一步校准跨视图语义，从而对视图特有噪声和跨视图差异具备更强鲁棒性。"
+  },
+  "math_foundations": [
+    {
+      "id": "lorentz_hyperbolic_manifold",
+      "topic": "洛伦兹双曲流形与双曲内积",
+      "level": "前置直觉",
+      "undergrad_bridge": "只需大一线性代数（向量内积、双曲线方程 $x_0^2 - x_1^2 = 1$）即可入门：把欧氏点积的第一项改成负号，空间就会从“平直桌面”弯成“无限向外扩张的马鞍面”。",
+      "why_needed": "理解 WAH 如何把多视图特征嵌入洛伦兹流形 $\\mathbb{L}_K^d$，以及为什么双曲空间能用很小维度装下树状层次语义。",
+      "target_depth": "能看懂洛伦兹内积 $\\langle \\mathbf{x}, \\mathbf{y} \\rangle_{\\mathcal{L}}$、流形约束 $\\langle \\mathbf{x}, \\mathbf{x} \\rangle_{\\mathcal{L}} = -1/K$ 与测地距离 $\\operatorname{arcosh}$ 公式的几何含义。",
+      "videos": [
+        {
+          "title": "3Blue1Brown 官方 B站空间：《线性代数的本质》（内积与几何变换）",
+          "source": "Bilibili 官方号（中文字幕直连）",
+          "url": "https://space.bilibili.com/88461692",
+          "note": "先巩固内积、度量张量与非线性空间变换的几何直觉"
+        },
+        {
+          "title": "B站双语检索：非欧几何与双曲空间机器学习科普",
+          "source": "Bilibili（国内直连 · 中文讲解）",
+          "url": "https://search.bilibili.com/all?keyword=双曲空间%20机器学习%20洛伦兹模型",
+          "note": "直观对比庞加莱圆盘与洛伦兹双曲面模型的几何形态"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Nickel & Kiela, Learning Continuous Hierarchies in the Lorentz Model of Hyperbolic Geometry (ICML 2018)",
+          "level_tag": "经典理论论文",
+          "url": "https://arxiv.org/abs/1806.03417",
+          "note": "洛伦兹模型在表征学习中的奠基之作，推导清晰且数值稳定性分析透彻"
+        },
+        {
+          "title": "MIT 18.06 官方课程主页（内积与二次型章节）",
+          "level_tag": "MIT 官方主页",
+          "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+          "note": "理解不定二次型与正交投影的本科线代基础"
+        }
+      ],
+      "recommended_reading": "ICML 2018 Lorentz Model 原文 + MIT 18.06 二次型章节"
+    },
+    {
+      "id": "sliced_wasserstein_ot",
+      "topic": "最优传输与切片 Wasserstein 距离",
+      "level": "核心数学工具",
+      "undergrad_bridge": "把两堆沙子从一种形状搬成另一种形状，“搬运总功最小的方案”就是 Wasserstein 距离；高维太难搬，就把它投影到很多条一维直线上各自排序再求平均。",
+      "why_needed": "这是 WAH 全局分布对齐损失 $\\mathcal{L}_{\\text{HSW}}$ 的核心度量工具，决定了跨视图全局对齐的计算复杂度与可微性。",
+      "target_depth": "理解为什么一维 Wasserstein 距离只需排序即可闭式求解，以及随机切片如何把 $\\mathcal{O}(N^3)$ 复杂度降到 $\\mathcal{O}(LN\\log N)$。",
+      "videos": [
+        {
+          "title": "B站双语检索：最优传输 (Optimal Transport) 与 Wasserstein 距离推导",
+          "source": "Bilibili（国内直连 · 中文精讲）",
+          "url": "https://search.bilibili.com/all?keyword=Optimal%20Transport%20Wasserstein%20距离",
+          "note": "从搬土问题讲到 1D 闭式解与深度学习分布对齐"
+        },
+        {
+          "title": "B站双语检索：MIT 18.065 矩阵方法（Gilbert Strang）",
+          "source": "Bilibili（国内直连 · 双语精译）",
+          "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20矩阵方法",
+          "note": "巩固线性投影与分布距离优化的矩阵直觉"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Cuturi, Sinkhorn Distances: Lightspeed Computation of Optimal Transport (NeurIPS 2013)",
+          "level_tag": "经典论文",
+          "url": "https://arxiv.org/abs/1306.0895",
+          "note": "对比熵正则 OT 与切片 Wasserstein 两条加速路线"
+        },
+        {
+          "title": "MIT RES.6-012 官方课程主页（概率分布与期望）",
+          "level_tag": "MIT 官方主页",
+          "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+          "note": "补充累积分布函数（CDF）与分位数函数基础"
+        }
+      ],
+      "recommended_reading": "MIT RES.6-012 分位数基础 + 最优传输 1D 排序定理"
+    },
+    {
+      "id": "horosphere_busemann_proj",
+      "topic": "双曲流形切片投影与测地线几何",
+      "level": "核心数学工具",
+      "undergrad_bridge": "在平直空间里我们用直线 $\\mathbf{x}^\\top \\boldsymbol{\\theta}$ 做投影；到了弯曲的双曲空间，直线变成“测地线”，等高线变成“极限球（Horosphere）”，沿测地线投影后就能继续用一维排序！",
+      "why_needed": "理解为什么欧氏切片投影不能直接套在双曲向量上，而必须使用尊重流形曲率的双曲切片（Hyperbolic Sliced）投影。",
+      "target_depth": "理解 Busemann 函数或测地投影如何把 $\\mathbb{L}_K^d$ 上的点映射到一维实轴 $\\mathbb{R}$，并保持流形度量一致性。",
+      "videos": [
+        {
+          "title": "B站双语检索：黎曼流形与测地线直观理解",
+          "source": "Bilibili（国内直连 · 中文讲解）",
+          "url": "https://search.bilibili.com/all?keyword=黎曼流形%20测地线%20直观",
+          "note": "建立弯曲空间中“最短路径”与切空间映射的几何图像"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Bonet et al., Hyperbolic Sliced-Wasserstein via Geodesic and Horospherical Projections (2022)",
+          "level_tag": "核心理论论文",
+          "url": "https://arxiv.org/abs/2206.08780",
+          "note": "系统推导了双曲空间中测地投影与极限球投影的 Sliced-Wasserstein 定义"
+        }
+      ],
+      "recommended_reading": "Bonet et al. (arXiv:2206.08780) 第 2–3 节几何图示"
+    },
+    {
+      "id": "soft_cluster_assignment",
+      "topic": "软聚类分配与跨视图语义一致性",
+      "level": "进阶延伸",
+      "undergrad_bridge": "只需概率论与信息论基础（KL 散度、Softmax）：与其让每个样本非此即彼地属于某一个簇，不如给它一个“属于各簇的概率分布”，再让不同视图给出的概率分布尽量一致。",
+      "why_needed": "理解 WAH 在全局分布对齐之后，如何进一步通过软聚类分配（soft cluster assignments）完成最终无监督聚类的跨视图语义对齐。",
+      "target_depth": "掌握基于流形距离的软分配核函数（如 t-分布或双曲距离 Softmax）以及跨视图分布一致性正则项。",
+      "videos": [
+        {
+          "title": "B站双语检索：Stanford CS229 机器学习（聚类与 EM 软分配）",
+          "source": "Bilibili（国内直连 · 中英字幕）",
+          "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20聚类",
+          "note": "从 GMM 软分配自然过渡到深度软聚类"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS229 官方讲义（Unsupervised Learning / Clustering）",
+          "level_tag": "Stanford 官方讲义",
+          "url": "https://cs229.stanford.edu/",
+          "note": "梳理硬聚类（K-means）与软聚类（EM/概率分配）的联系"
+        }
+      ],
+      "recommended_reading": "Stanford CS229 无监督学习与聚类讲义"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "wasserstein_1d_sliced",
+    "title": "从 0 推导：一维 Wasserstein 距离的排序闭式解与 Sliced-Wasserstein 投影加速",
+    "category": "最优传输 · 分布对齐核心定理",
+    "difficulty": "只需大一微积分（单调函数与换元积分）与排序直觉",
+    "why_famous": "一般高维最优传输需要求解 $\\mathcal{O}(N^3)$ 复杂度的线性规划，根本塞不进端到端深度网络训练循环；但一维实轴上的 Wasserstein 距离却奇迹般地等价于“先排序、再逐点相减”，复杂度骤降至 $\\mathcal{O}(N\\log N)$。正是这个定理催生了 Sliced-Wasserstein（包括本文的双曲切片对齐）。",
+    "prerequisites": [
+      "累积分布函数（CDF）$F_\\mu(x) = \\mathbb{P}(X \\le x)$ 与广义逆分位数函数 $F_\\mu^{-1}(u) = \\inf\\{x : F_\\mu(x) \\ge u\\}$",
+      "排序不等式（Rearrangement Inequality）：两组正序数列同序相乘之和最大，同序配对距离最小",
+      "一维单位向量线性投影与蒙特卡洛期望近似"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "写出 Kantorovich 最优传输原问题",
+        "plain_motivation": "给定一维空间 $\\mathbb{R}$ 上的两个概率分布 $\\mu$ 和 $\\nu$，我们要找一个联合分布（传输方案）$\\gamma(x, y)$，使得把质量从 $x$ 搬到 $y$ 的 $p$ 次方平均代价最小：",
+        "formula": "W_p^p(\\mu, \\nu) = \\inf_{\\gamma \\in \\Pi(\\mu, \\nu)} \\int_{\\mathbb{R} \\times \\mathbb{R}} |x - y|^p \\, \\mathrm{d}\\gamma(x, y)",
+        "key_trick": "$\\Pi(\\mu, \\nu)$ 表示所有边缘分布分别为 $\\mu$ 和 $\\nu$ 的联合分布集合；当 $p \\ge 1$ 时代价函数 $c(x, y) = |x - y|^p$ 是关于差值的凸函数。"
+      },
+      {
+        "step": "02",
+        "title": "由凸代价推导单调耦合（不能交叉搬运）",
+        "plain_motivation": "假设方案把较小的 $x_1 < x_2$ 搬到了反向的 $y_1 > y_2$（两条搬运路线交叉了）。如果把终点交换，让 $x_1 \\to y_2$ 且 $x_2 \\to y_1$，总代价一定会变小或不变！",
+        "formula": "|x_1 - y_2|^p + |x_2 - y_1|^p \\le |x_1 - y_1|^p + |x_2 - y_2|^p \\qquad (x_1 < x_2,\\; y_2 < y_1)",
+        "key_trick": "当 $p=2$ 时把平方展开立刻就能看出：交叉项 $-2(x_1 y_2 + x_2 y_1) \\le -2(x_1 y_1 + x_2 y_2)$，因为排序不等式保证同序乘积和最大！"
+      },
+      {
+        "step": "03",
+        "title": "从单调耦合得到分位数（逆 CDF）闭式解",
+        "plain_motivation": "既然最优搬运路线绝不交叉，那就意味着 $\\mu$ 中从小到大排第 $u \\in [0, 1]$ 分位的点，必须精确搬到 $\\nu$ 中同样排第 $u$ 分位的点！取均匀随机变量 $U \\sim \\operatorname{Unif}[0, 1]$，令 $X = F_\\mu^{-1}(U),\\; Y = F_\\nu^{-1}(U)$ 即可实现这种单调耦合：",
+        "formula": "W_p^p(\\mu, \\nu) = \\int_0^1 \\left| F_\\mu^{-1}(u) - F_\\nu^{-1}(u) \\right|^p \\mathrm{d}u",
+        "key_trick": "无需任何迭代求解器，高维变分下确界 $\\inf_{\\gamma}$ 直接变成了一个标准的一维定积分！"
+      },
+      {
+        "step": "04",
+        "title": "离散等权样本退化为“排序后逐位配对”",
+        "plain_motivation": "实际训练中我们拿到的是两个大小同为 $N$ 的 mini-batch 样本集 $\\{x_i\\}_{i=1}^N$ 和 $\\{y_j\\}_{j=1}^N$（每个点权重 $1/N$）。它们的经验分位数函数在区间 $(\\frac{i-1}{N}, \\frac{i}{N}]$ 上恰好取各自升序排列后的第 $i$ 个值 $x_{(i)}$ 和 $y_{(i)}$：",
+        "formula": "W_p^p(\\hat{\\mu}_N, \\hat{\\nu}_N) = \\sum_{i=1}^N \\int_{\\frac{i-1}{N}}^{\\frac{i}{N}} \\left| x_{(i)} - y_{(i)} \\right|^p \\mathrm{d}u = \\frac{1}{N} \\sum_{i=1}^N \\left| x_{(i)} - y_{(i)} \\right|^p",
+        "key_trick": "只要一次 `torch.sort`（复杂度 $\\mathcal{O}(N \\log N)$）就能得到精确解，而且排序索引在 PyTorch 中完全支持梯度反传！"
+      },
+      {
+        "step": "05",
+        "title": "突破高维瓶颈：Sliced-Wasserstein 投影均值",
+        "plain_motivation": "在 $d$ 维空间 $\\mathbb{R}^d$ 中（$d \\ge 2$），没有“天然大小顺序”，排序闭式解失效。解决思路非常优雅：从单位球面 $\\mathbb{S}^{d-1}$ 随机抽取方向向量 $\\boldsymbol{\\theta}$，把所有 $d$ 维点投影到该一维直线上，算完一维 Wasserstein 后再对所有方向求平均：",
+        "formula": "\\operatorname{SW}_p^p(\\mu, \\nu) = \\int_{\\mathbb{S}^{d-1}} W_p^p\\!\\left( (\\pi_{\\boldsymbol{\\theta}})_{\\#} \\mu,\\; (\\pi_{\\boldsymbol{\\theta}})_{\\#} \\nu \\right) \\mathrm{d}\\sigma(\\boldsymbol{\\theta}) \\approx \\frac{1}{L} \\sum_{\\ell=1}^L \\left( \\frac{1}{N} \\sum_{i=1}^N \\left| \\langle \\mathbf{x}, \\boldsymbol{\\theta}_\\ell \\rangle_{(i)} - \\langle \\mathbf{y}, \\boldsymbol{\\theta}_\\ell \\rangle_{(i)} \\right|^p \\right)",
+        "key_trick": "由 Radon 变换单射性可证：只有当两个高维分布完全相同时，它们在几乎所有方向上的 1D 投影分布才完全相同，因此 $\\operatorname{SW}_p$ 是合法的概率度量，且复杂度仅为 $\\mathcal{O}(L N \\log N)$！"
+      },
+      {
+        "step": "06",
+        "title": "推广至弯曲流形：双曲切片 Wasserstein (HSW)",
+        "plain_motivation": "当表征落在负曲率洛伦兹流形 $\\mathbb{L}_K^d$ 上时，欧氏直线投影会破坏双曲距离。此时只需把线性内积投影 $\\pi_{\\boldsymbol{\\theta}}(\\mathbf{x}) = \\langle \\mathbf{x}, \\boldsymbol{\\theta} \\rangle$ 替换为尊重流形曲率的双曲测地投影或极限球（Busemann）投影，把流形样本映射到一维测地实轴上：",
+        "formula": "\\operatorname{HSW}_p^p(\\mu, \\nu) \\approx \\frac{1}{L N} \\sum_{\\ell=1}^L \\sum_{i=1}^N \\left| \\pi_{\\boldsymbol{\\theta}_\\ell}^{\\mathbb{L}}(\\mathbf{x})_{(i)} - \\pi_{\\boldsymbol{\\theta}_\\ell}^{\\mathbb{L}}(\\mathbf{y})_{(i)} \\right|^p",
+        "key_trick": "既保留了双曲空间的层次几何表达力，又完美继承了一维排序求解 $\\mathcal{O}(L N \\log N)$ 的高效可微性。"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "取两组各 $N=4$ 个一维样本：$X = \\{1, 4, 2, 7\\}$ 与 $Y = \\{6, 2, 3, 9\\}$。",
+      "calculation": "先分别升序排列得 $x_{(\\cdot)} = (1, 2, 4, 7)$ 与 $y_{(\\cdot)} = (2, 3, 6, 9)$。按排序闭式解同位配对 $(1,2),(2,3),(4,6),(7,9)$，差值为 $(1, 1, 2, 2)$，算得 $W_1 = \\frac{1+1+2+2}{4} = 1.5$，$W_2^2 = \\frac{1^2+1^2+2^2+2^2}{4} = 2.5$。若故意打破单调性交叉配对最后两个点为 $(4,9)$ 和 $(7,6)$，差值变成 $(1, 1, 5, 1)$，此时 $W_1^{\\text{cross}} = 2.0 > 1.5$、$W_2^{2,\\text{cross}} = \\frac{28}{4} = 7.0 > 2.5$，代价严格变大！",
+      "takeaway": "直观验证了“一维最优传输必为同序单调配对”，排序后直接相减就是全局最优解。"
+    },
+    "where_used_in_mvc": "在多视图聚类（尤其是 WAH）中，不同视图的样本索引之间可能存在噪声或语义偏移，直接逐样本对齐容易受异常点影响；借助（双曲）切片 Wasserstein 距离，模型可以在每个 mini-batch 中以 $\\mathcal{O}(L B \\log B)$ 的低开销把多个视图的全局语义分布平滑对齐。",
+    "recommended_resources": [
+      {
+        "title": "B站双语检索：最优传输 1D 排序定理与 Sliced-Wasserstein 讲解",
+        "source": "Bilibili（国内直连 · 中文精讲）",
+        "url": "https://search.bilibili.com/all?keyword=Sliced%20Wasserstein%20最优传输",
+        "note": "配合动画理解为什么排序就是 1D 最优传输"
+      },
+      {
+        "title": "Bonet et al., Hyperbolic Sliced-Wasserstein via Geodesic and Horospherical Projections",
+        "source": "arXiv 论文原文",
+        "url": "https://arxiv.org/abs/2206.08780",
+        "note": "查看双曲空间投影到一维实轴的完整定理证明"
+      },
+      {
+        "title": "MIT RES.6-012 官方课程主页（概率论与分位数基础）",
+        "source": "MIT OpenCourseWare",
+        "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+        "note": "夯实 CDF 与逆 CDF 变换的微积分推导"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "洛伦兹双曲映射 + 切片 Wasserstein 全局对齐（最小可运行 PyTorch 核心片段）",
+    "language": "python",
+    "summary": "约 30 行代码演示如何将欧氏切空间特征映射到洛伦兹双曲流形，并利用随机投影与 torch.sort 计算跨视图切片 Wasserstein 分布对齐损失。",
+    "code": "import torch\nimport torch.nn.functional as F\n\ndef exp_map_zero_lorentz(v: torch.Tensor, k: float = 1.0) -> torch.Tensor:\n    \"\"\"将原点切空间向量 v: [B, d] 通过指数映射嵌入洛伦兹流形 L_k^d: [B, d+1]\"\"\"\n    sqrt_k = k ** 0.5\n    norm = torch.clamp(torch.linalg.norm(v, dim=-1, keepdim=True), min=1e-6)\n    x0 = torch.cosh(sqrt_k * norm) / sqrt_k\n    x_space = torch.sinh(sqrt_k * norm) * (v / (sqrt_k * norm))\n    return torch.cat([x0, x_space], dim=-1)\n\ndef sliced_wasserstein_loss(z1: torch.Tensor, z2: torch.Tensor, num_proj: int = 64) -> torch.Tensor:\n    \"\"\"z1, z2: [B, D] 两个视图的特征分布，基于 1D 排序闭式解计算切片 Wasserstein-2 损失\"\"\"\n    theta = torch.randn(z1.size(-1), num_proj, device=z1.device)\n    theta = F.normalize(theta, dim=0)               # [D, L] 单位球面随机投影方向\n    proj1, _ = torch.sort(z1 @ theta, dim=0)        # [B, L] 沿每个投影方向排序\n    proj2, _ = torch.sort(z2 @ theta, dim=0)        # [B, L]\n    return F.mse_loss(proj1, proj2)\n\n# 示例：两视图切空间特征 -> 洛伦兹流形 -> 切片分布对齐\nv1, v2 = torch.randn(32, 16), torch.randn(32, 16)\nh1, h2 = exp_map_zero_lorentz(v1), exp_map_zero_lorentz(v2)\nloss_align = sliced_wasserstein_loss(h1[:, 1:], h2[:, 1:], num_proj=64)"
+  },
+  "flashcards": [
+    {
+      "id": "fc_wah_global_vs_instance",
+      "tag": "核心机制",
+      "question": "相比传统的实例级（instance-level）双曲对比对齐，WAH 引入双曲切片 Wasserstein 全局分布对齐解决了什么痛点？",
+      "answer": "纯实例级对齐只拉近单个跨视图样本对，一旦某个视图受到噪声污染或存在跨视图偏差，错误配对会直接破坏表征；全局切片 Wasserstein 距离从整体流形分布层面对齐各视图，对局部噪声和视图特有差异更具鲁棒性。"
+    },
+    {
+      "id": "fc_lorentz_geometry",
+      "tag": "几何直觉",
+      "question": "为什么 WAH 选择洛伦兹流形（Lorentz manifold）而不是普通欧氏空间来做多视图特征嵌入？",
+      "answer": "负曲率双曲空间的周长与体积随半径呈指数增长，能够以极低失真嵌入树状和层次化的多尺度语义结构，从而更好地刻画跨视图之间的复杂语义层级差异。"
+    },
+    {
+      "id": "fc_sw_sorting",
+      "tag": "定理推导",
+      "question": "为什么一维 Wasserstein 距离不需要求解线性规划或 Sinkhorn 迭代，仅凭排序就能求得精确解？",
+      "answer": "对于 $|x - y|^p$（$p \\ge 1$）这类凸代价函数，交叉搬运总比同序单调搬运代价更高（排序不等式），因此最优传输耦合必然是两个分布分位数函数之间的单调对应，在等权离散样本下退化为升序排列后的逐位差。"
+    },
+    {
+      "id": "fc_wah_reviewer_q",
+      "tag": "审稿人高频拷问",
+      "question": "如果多视图数据中既有视图特有噪声，又存在不同视图簇结构严重不平衡（如长尾类），切片 Wasserstein 全局对齐会不会出问题？",
+      "answer": "标准切片 Wasserstein 假设两个分布总质量相等且均匀采样。在极端长尾或部分缺失（IMVC）设定下，需要结合样本置信度权重或非平衡最优传输（Unbalanced OT）来避免强制把缺失/稀疏区域的分布拉向稠密视图。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "当实例级跨视图对比容易受噪声视图误导时，补充一个低开销的“切片 Wasserstein 全局分布对齐正则项”来稳定流形几何。",
+      "用洛伦兹流形替代欧氏超球面去承载具有明显层次隶属关系（如粗粒度大类—细粒度子类）的多视图表征。"
+    ],
+    "critique": [
+      "双曲切片投影需要依赖曲率超参 $K$ 与投影方向数量 $L$，在超高维或极端噪声视图下，普通均匀随机切片可能存在大量无效低方差方向。",
+      "论文摘要重点验证了双曲分布对齐与软聚类分配在常规 MVC 基准上的有效性，对于严重视图缺失（IMVC）或部分未对齐（PVC）场景的耦合退化行为仍需进一步测试。"
+    ],
+    "next_ideas": [
+      "【可做实验】在现有对比多视图聚类（如欧氏超球面对比）的损失函数中直接加入 $\\lambda \\operatorname{SW}_2^2$ 跨视图分布对齐项，做消融实验观察高噪声扰动下的 ACC/NMI 鲁棒性变化。",
+      "【可做实验】对比“欧氏切片 Wasserstein”与“双曲极限球/测地切片 Wasserstein”在层次语义明显的多视图数据集上的聚类类内紧致度。"
+    ]
+  },
+  "reflection_prompts": [
+    "在双曲切片 Wasserstein 计算中，如果每次随机采样的投影方向 $L$ 较小，梯度方差会对聚类收敛造成多大影响？能否改用最大切片（Max-Sliced）或能量加权方向采样？",
+    "如果将 WAH 推广到不完备多视图聚类（IMVC，部分视图缺失），全局分布对齐应该只对齐“共同观测子集”，还是先补全缺失表征再做全分布对齐？",
+    "软聚类分配与双曲分布对齐之间是否存在优化冲突：当某个视图存在强噪声时，软聚类分配如何避免被低质量视图拖垮？"
+  ],
+  "verification": {
+    "source": "CrossRef (verified fallback after OpenAlex HTTP 429 shared-IP rate limit)",
+    "verified_at": "2026-12-07",
+    "abstract_excerpt": "To this end, this paper proposes a novel Wasserstein-Aligned Hyperbolic (WAH) framework for multi-view clustering. Specifically, our method exploits a view-specific hyperbolic encoder for each view to embed features into the Lorentz manifold for hierarchical semantic modeling. Whereafter, a global semantic loss based on the hyperbolic sliced-Wasserstein distance is introduced to align manifold distributions across views. This is followed by soft cluster assignments to encourage cross-view semantic consistency. Extensive experiments on multiple benchmarking datasets show that our method can achieve SOTA clustering performance."
+  }
+}

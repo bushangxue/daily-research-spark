@@ -1,0 +1,310 @@
+{
+  "date": "2026-12-06",
+  "generated_by": "verified_openalex_and_curated",
+  "paper": {
+    "title": "Mamba-Driven Multi-View Discriminative Clustering via Global-Local Cross-View Sequence Modeling",
+    "short_name": "MGLC",
+    "authors": [
+      "Yuanyang Zhang",
+      "Xinhang Wan",
+      "Chao Zhang",
+      "Jie Xu",
+      "Cunjian Chen",
+      "Tien‐Tsin Wong",
+      "Li Yao",
+      "Yijie Lin"
+    ],
+    "venue": "AAAI 2026",
+    "venue_full": "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "year": 2026,
+    "published_date": "2026-03-14",
+    "doi": "https://doi.org/10.1609/aaai.v40i34.40082",
+    "url": "https://doi.org/10.1609/aaai.v40i34.40082",
+    "tags": [
+      "多视图聚类 (MVC)",
+      "Mamba 状态空间模型",
+      "全局-局部序列建模",
+      "双校准对比学习"
+    ]
+  },
+  "problem": {
+    "pain_point": "现有深度多视图聚类方法往往把样本间的全局依赖和局部结构割裂开来：基于 GNN 的方法擅长抓局部邻居却难建长程全局关联（导致簇间分离度不足），而基于 Transformer 的方法虽然能全局聚合却面临二次方复杂度 $\\mathcal{O}(N^2)$ 与注意力平滑效应（削弱细粒度局部结构，损害簇内紧凑性）。",
+    "existing_limitations": [
+      "GNN 类多视图聚类受限于局部消息传递感受野，难以捕获跨样本长程全局依赖，簇间分离度受限。",
+      "Transformer 自注意力存在 $\\mathcal{O}(N^2)$ 计算复杂度瓶颈，且全连接注意力平滑效应会模糊局部细粒度结构。",
+      "传统对比学习直接把不同样本一律推开，容易在语义相似的同类样本间产生“假负样本（false negatives）”冲突。"
+    ],
+    "old_paradigm": "分别使用局部 GNN 或 $\\mathcal{O}(N^2)$ Transformer 建模视图特征，难以兼顾线性复杂度、局部细粒度与全局判别性。",
+    "new_paradigm": "将多视图及全局-局部结构关系灵活构造为序列，利用线性复杂度的 Mamba 状态空间模型与 Cross-Mamba Fusion 动态融合全局-局部表征，并结合高置信伪标签引导的双校准对比学习抑制假负样本。"
+  },
+  "core_idea": {
+    "one_line_intuition": "用线性复杂度的 Mamba 替代 $\\mathcal{O}(N^2)$ Transformer，把跨视图与“全局-局部”样本关系排成序列来做状态空间扫描融合，再用高置信伪标签双校准对比学习避免把同类样本误伤成负样本。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "全局-局部多视图序列构造",
+        "detail": "将样本的跨视图特征与全局-局部邻域结构信息灵活组织成序列输入，打通跨视图与多尺度结构的统一表示。"
+      },
+      {
+        "step": "02",
+        "title": "Mamba 状态空间高效序列建模",
+        "detail": "利用 Mamba 的选择性状态空间机制在线性复杂度下捕获长程全局依赖，避免 Transformer 注意力平滑对局部结构的破坏。"
+      },
+      {
+        "step": "03",
+        "title": "Cross-Mamba 跨视图动态融合",
+        "detail": "设计 Cross-Mamba Fusion 模块，动态整合跨视图语义表征与全局-局部结构表征，实现互补增强。"
+      },
+      {
+        "step": "04",
+        "title": "双校准对比学习 (Dual Calibration Contrastive)",
+        "detail": "在高置信伪标签引导下，自适应校准特征级与语义级对比表征，有效缓解语义相似样本间的假负样本（false negatives）问题。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "连续状态空间模型 ODE（概念表达）",
+        "formula": "\\mathbf{h}'(t) = \\mathbf{A}\\mathbf{h}(t) + \\mathbf{B}x(t), \\qquad y(t) = \\mathbf{C}\\mathbf{h}(t)",
+        "explanation": "状态向量 $\\mathbf{h}(t)$ 充当压缩记忆，线性递归地吸收输入序列 $x(t)$ 的长程上下文信息。"
+      },
+      {
+        "label": "零阶保持 (ZOH) 离散化递推（概念表达）",
+        "formula": "\\mathbf{h}_k = \\bar{\\mathbf{A}}_k \\mathbf{h}_{k-1} + \\bar{\\mathbf{B}}_k x_k, \\quad \\bar{\\mathbf{A}}_k = \\exp(\\Delta_k \\mathbf{A}), \\quad \\bar{\\mathbf{B}}_k = (\\Delta_k \\mathbf{A})^{-1}(\\exp(\\Delta_k \\mathbf{A}) - \\mathbf{I})\\Delta_k\\mathbf{B}",
+        "explanation": "Mamba 根据当前输入动态生成步长 $\\Delta_k$ 等参数，以 $\\mathcal{O}(L)$ 线性复杂度完成整条多视图结构序列扫描。"
+      },
+      {
+        "label": "伪标签引导的双校准对比损失（概念表达）",
+        "formula": "\\mathcal{L}_{\\text{DCC}} = -\\sum_{i} \\log \\frac{\\exp\\!\\left(\\operatorname{sim}(\\mathbf{z}_i^{(1)}, \\mathbf{z}_i^{(2)})/\\tau\\right)}{\\exp\\!\\left(\\operatorname{sim}(\\mathbf{z}_i^{(1)}, \\mathbf{z}_i^{(2)})/\\tau\\right) + \\sum_{j \\notin \\mathcal{C}_i} w_{ij} \\exp\\!\\left(\\operatorname{sim}(\\mathbf{z}_i^{(1)}, \\mathbf{z}_j^{(2)})/\\tau\\right)}",
+        "explanation": "借助高置信伪标签屏蔽/降权同属一个预测社区 $\\mathcal{C}_i$ 的样本对，防止把同类伙伴推开。"
+      }
+    ],
+    "why_it_works": "Mamba 的选择性离散状态转移既能用 $\\mathcal{O}(L)$ 线性开销记住远距离全局样本上下文，又能通过输入依赖的步长 $\\Delta_k$ 在局部显著特征处选择性保留细节，从而同时避免了 GNN 的短视和 Transformer 的注意力过平滑与二次复杂度。"
+  },
+  "math_foundations": [
+    {
+      "id": "ssm_ode_basics",
+      "topic": "连续线性时不变系统与状态空间模型 (SSM)",
+      "level": "核心数学工具",
+      "undergrad_bridge": "只需大一微积分（一阶常微分方程 $h'(t) = a h(t) + b x(t)$ 的常数变易法/积分因子法）就能完全推通！Mamba 的核心公式不过是把标量微分方程写成了矩阵形式。",
+      "why_needed": "Mamba 是本文 MGLC 架构的骨干引擎，理解状态空间方程才能明白为何它能以线性复杂度建模全局-局部序列。",
+      "target_depth": "会解一阶线性常微分方程，并理解 $\\mathbf{h}_k = \\bar{\\mathbf{A}}\\mathbf{h}_{k-1} + \\bar{\\mathbf{B}}x_k$ 为什么是线性递推。",
+      "videos": [
+        {
+          "title": "B站双语检索：MIT 18.03 常微分方程 (ODE) 与矩阵指数",
+          "source": "Bilibili（国内直连 · 中英字幕）",
+          "url": "https://search.bilibili.com/all?keyword=MIT%2018.03%20常微分方程",
+          "note": "巩固一阶线性微分方程与矩阵指数 $e^{\\mathbf{A}t}$ 求解"
+        },
+        {
+          "title": "B站检索：Mamba 与状态空间模型 (SSM) 原理精讲",
+          "source": "Bilibili（国内直连）",
+          "url": "https://search.bilibili.com/all?keyword=Mamba%20状态空间模型%20原理",
+          "note": "对比 Transformer 注意力与 Mamba 选择性扫描的复杂度差异"
+        }
+      ],
+      "readings": [
+        {
+          "title": "MIT 18.03 官方课程主页（Differential Equations）",
+          "level_tag": "MIT 官方主页",
+          "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+          "note": "系统回顾常微分方程积分因子与指数响应"
+        },
+        {
+          "title": "Gu & Dao, Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+          "level_tag": "Mamba 原论文",
+          "url": "https://arxiv.org/abs/2312.00752",
+          "note": "理解选择性参数 $\\Delta_t, B_t, C_t$ 与硬件感知并行扫描"
+        }
+      ],
+      "recommended_reading": "MIT 18.03 + Mamba 原论文 (arXiv:2312.00752)"
+    },
+    {
+      "id": "false_negative_contrastive",
+      "topic": "对比学习中的假负样本 (False Negatives) 问题",
+      "level": "前置直觉",
+      "undergrad_bridge": "在无监督对比学习里，我们把“除了自己之外的所有样本”都当负样本推开；但同一类有成百上千个样本，把同类的同学也当负样本推走，就会把原本该聚在一起的簇撕裂！",
+      "why_needed": "理解 MGLC 为什么要在 Cross-Mamba Fusion 之外专门加一个伪标签引导的双校准对比模块。",
+      "target_depth": "理解为什么高置信伪标签可以用来识别并屏蔽同类假负样本。",
+      "videos": [
+        {
+          "title": "B站双语检索：对比学习假负样本与去偏对比损失",
+          "source": "Bilibili（国内直连）",
+          "url": "https://search.bilibili.com/all?keyword=对比学习%20假负样本",
+          "note": "直观理解“同类相斥”如何损害聚类紧凑性"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Chuang et al., Debiased Contrastive Learning (NeurIPS 2020)",
+          "level_tag": "经典理论论文",
+          "url": "https://arxiv.org/abs/2007.00224",
+          "note": "分析对比学习中假负样本对聚类表征的理论危害"
+        }
+      ],
+      "recommended_reading": "Debiased Contrastive Learning (arXiv:2007.00224)"
+    },
+    {
+      "id": "global_local_graph_seq",
+      "topic": "全局-局部结构融合与复杂度权衡",
+      "level": "进阶延伸",
+      "undergrad_bridge": "邻接矩阵跳数少（只看 1-2 跳邻居）像“只问同桌”，全局全连接像“全班大喊”。把局部邻居和全局原型拼成短序列交给线性扫描器，就能同时听清同桌和全班的意见。",
+      "why_needed": "理解 MGLC 相比 GNN 和 Transformer 的定位差异。",
+      "target_depth": "理解 $\\mathcal{O}(N^2)$ 自注意力与 $\\mathcal{O}(L)$ 状态空间扫描在表征长序列样本时的显存/计算边界。",
+      "videos": [
+        {
+          "title": "B站双语检索：Stanford CS224W 图神经网络表达能力",
+          "source": "Bilibili（国内直连 · 双语精译）",
+          "url": "https://search.bilibili.com/all?keyword=CS224W%20图神经网络%20中英字幕",
+          "note": "理解局部消息传递的过挤压与长程依赖局限"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS224W 官方课程主页",
+          "level_tag": "Stanford 官方主页",
+          "url": "http://web.stanford.edu/class/cs224w/",
+          "note": "图结构全局与局部表达能力对比"
+        }
+      ],
+      "recommended_reading": "Stanford CS224W 图表达能力章节"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "ssm_zoh_discretization",
+    "title": "从 0 推导：状态空间模型 (SSM / Mamba) 的零阶保持 (ZOH) 离散化公式",
+    "category": "序列建模 · 状态空间核心定理",
+    "difficulty": "只需大一微积分（一阶线性 ODE 积分因子与指数积分）",
+    "why_famous": "Mamba 的论文一上来就给出 $\\bar{\\mathbf{A}} = \\exp(\\Delta \\mathbf{A})$ 和 $\\bar{\\mathbf{B}} = (\\Delta\\mathbf{A})^{-1}(\\exp(\\Delta\\mathbf{A}) - \\mathbf{I})\\Delta\\mathbf{B}$。很多同学只会背公式，其实它就是用大一微积分的积分因子法解一个连续常微分方程，在长度为 $\\Delta$ 的小区间内假设输入常数（零阶保持）的精确解析结果！",
+    "prerequisites": [
+      "一阶线性常微分方程与矩阵指数：$\\frac{d}{dt}\\left(e^{-\\mathbf{A}t}\\mathbf{h}(t)\\right) = e^{-\\mathbf{A}t}\\left(\\mathbf{h}'(t) - \\mathbf{A}\\mathbf{h}(t)\\right)$",
+      "定积分基本定理：$\\int_{t_0}^{t_1} e^{\\mathbf{A}(t_1 - \\tau)} d\\tau = \\mathbf{A}^{-1}\\left(e^{\\mathbf{A}(t_1 - t_0)} - \\mathbf{I}\\right)$（当 $\\mathbf{A}$ 可逆时）",
+      "零阶保持（Zero-Order Hold, ZOH）假设：在离散步 $[t_{k-1}, t_k]$（长度 $\\Delta = t_k - t_{k-1}$）内，连续输入保持为常数 $x(\\tau) \\equiv x_k$"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "写出连续状态空间 ODE 并乘以积分因子",
+        "plain_motivation": "从连续时间状态方程 $\\mathbf{h}'(\\tau) = \\mathbf{A}\\mathbf{h}(\\tau) + \\mathbf{B}x(\\tau)$ 出发，把 $\\mathbf{A}\\mathbf{h}(\\tau)$ 移到左边，两边同时左乘矩阵指数积分因子 $e^{-\\mathbf{A}\\tau}$：",
+        "formula": "e^{-\\mathbf{A}\\tau}\\left(\\mathbf{h}'(\\tau) - \\mathbf{A}\\mathbf{h}(\\tau)\\right) = e^{-\\mathbf{A}\\tau}\\mathbf{B}x(\\tau) \\implies \\frac{d}{d\\tau}\\left(e^{-\\mathbf{A}\\tau}\\mathbf{h}(\\tau)\\right) = e^{-\\mathbf{A}\\tau}\\mathbf{B}x(\\tau)",
+        "key_trick": "这和大一解 $y' - ay = f(t)$ 时两边同乘 $e^{-at}$ 凑导数完全一模一样！"
+      },
+      {
+        "step": "02",
+        "title": "在离散时间步 [t_{k-1}, t_k] 上两端定积分",
+        "plain_motivation": "设步长为 $\\Delta = t_k - t_{k-1}$。对上式从 $\\tau = t_{k-1}$ 积分到 $\\tau = t_k$，左边直接用牛顿-莱布尼茨公式：",
+        "formula": "e^{-\\mathbf{A}t_k}\\mathbf{h}(t_k) - e^{-\\mathbf{A}t_{k-1}}\\mathbf{h}(t_{k-1}) = \\int_{t_{k-1}}^{t_k} e^{-\\mathbf{A}\\tau}\\mathbf{B}x(\\tau)\\,d\\tau",
+        "key_trick": "此时我们已经把微分方程彻底变成了两时刻状态之间的关系。"
+      },
+      {
+        "step": "03",
+        "title": "两边同左乘 exp(A t_k)，整理出状态转移项",
+        "plain_motivation": "为了单独解出 $\\mathbf{h}_k := \\mathbf{h}(t_k)$，两边同时左乘 $e^{\\mathbf{A}t_k}$（注意 $t_k - t_{k-1} = \\Delta$）：",
+        "formula": "\\mathbf{h}(t_k) = e^{\\mathbf{A}\\Delta}\\mathbf{h}(t_{k-1}) + \\int_{t_{k-1}}^{t_k} e^{\\mathbf{A}(t_k - \\tau)}\\mathbf{B}x(\\tau)\\,d\\tau",
+        "key_trick": "第一项系数立刻出现：$\\bar{\\mathbf{A}} = \\exp(\\Delta \\mathbf{A})$！"
+      },
+      {
+        "step": "04",
+        "title": "引入零阶保持 (ZOH) 假设把 x_k 提出积分号",
+        "plain_motivation": "在离散步 $[t_{k-1}, t_k]$ 内输入信号不变化（$x(\\tau) \\equiv x_k$），直接把常数 $\\mathbf{B}x_k$ 提到积分外面，并做换元 $s = t_k - \\tau$（$s$ 从 $0$ 积到 $\\Delta$）：",
+        "formula": "\\int_{t_{k-1}}^{t_k} e^{\\mathbf{A}(t_k - \\tau)}\\mathbf{B}x_k\\,d\\tau = \\left(\\int_{0}^{\\Delta} e^{\\mathbf{A}s}\\,ds\\right)\\mathbf{B}x_k",
+        "key_trick": "“零阶保持”的含义就是用阶梯常数函数近似连续输入，这样积分就只剩下纯指数函数 $e^{\\mathbf{A}s}$！"
+      },
+      {
+        "step": "05",
+        "title": "精确积分 exp(A s)，导出 B_bar 闭式解",
+        "plain_motivation": "把标量公式 $\\int_0^\\Delta e^{as}ds = \\frac{e^{a\\Delta}-1}{a}$ 写成矩阵形式（利用 $\\mathbf{A}$ 与 $e^{\\mathbf{A}s}$ 可交换）：",
+        "formula": "\\int_{0}^{\\Delta} e^{\\mathbf{A}s}\\,ds = \\mathbf{A}^{-1}\\left(e^{\\mathbf{A}\\Delta} - \\mathbf{I}\\right) = (\\Delta\\mathbf{A})^{-1}\\left(\\exp(\\Delta\\mathbf{A}) - \\mathbf{I}\\right)\\Delta",
+        "key_trick": "右乘 $\\mathbf{B}$ 就得到 Mamba 原论文里的标准 ZOH 公式：$\\bar{\\mathbf{B}} = (\\Delta\\mathbf{A})^{-1}(\\exp(\\Delta\\mathbf{A}) - \\mathbf{I})\\Delta\\mathbf{B}$！"
+      },
+      {
+        "step": "06",
+        "title": "一阶泰勒近似与 Mamba 的选择性 (Selective) 机制",
+        "plain_motivation": "在 Mamba 实现中，为避免对大矩阵求逆 $(\\Delta\\mathbf{A})^{-1}$，当 $\\Delta\\mathbf{A}$ 较小时用一阶展开 $\\exp(\\Delta\\mathbf{A}) \\approx \\mathbf{I} + \\Delta\\mathbf{A}$ 近似 $\\bar{\\mathbf{B}} \\approx \\Delta\\mathbf{B}$，同时让 $\\Delta_k, \\mathbf{B}_k, \\mathbf{C}_k$ 随当前输入 $x_k$ 动态变化：",
+        "formula": "\\mathbf{h}_k = \\exp(\\Delta_k \\mathbf{A})\\,\\mathbf{h}_{k-1} + (\\Delta_k \\mathbf{B}_k)\\,x_k",
+        "key_trick": "$\\Delta_k$ 大时模型专注吸收当前特征（局部敏感），$\\Delta_k$ 小时保持历史状态（长程记忆）——这就是“选择性”与全局-局部兼顾的秘密！"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "取标量状态空间系统 $a = -1, b = 1$，步长 $\\Delta = 1$，初值 $h_0 = 0$，输入恒定为 $x_1 = 2$。",
+      "calculation": "用精确 ZOH 公式计算：$\\bar{a} = e^{1\\cdot(-1)} = e^{-1} \\approx 0.3679$；$\\bar{b} = \\frac{e^{-1} - 1}{-1}\\cdot 1 = 1 - e^{-1} \\approx 0.6321$。所以 $h_1 = \\bar{a} h_0 + \\bar{b} x_1 = 0 + 0.6321 \\times 2 = 1.2642$。直接用微分方程 $h'(t) = -h(t) + 2$（$h(0)=0$）的解析解 $h(t) = 2(1 - e^{-t})$，代入 $t=1$ 得 $h(1) = 2(1 - e^{-1}) \\approx 1.2642$！",
+      "takeaway": "ZOH 离散递推与连续微分方程在采样点 $t=1$ 处精确吻合到小数点后每一位！"
+    },
+    "where_used_in_mvc": "在基于 Mamba 的多视图聚类（如 MGLC）中，ZOH 离散化让模型得以用 $\\mathcal{O}(N)$ 线性时间扫描跨视图全局-局部样本序列，既保留长程全局分离性又防止局部细节过平滑。",
+    "recommended_resources": [
+      {
+        "title": "Gu & Dao, Mamba: Linear-Time Sequence Modeling (arXiv:2312.00752)",
+        "source": "arXiv 原论文",
+        "url": "https://arxiv.org/abs/2312.00752",
+        "note": "第 2 节完整列出连续 SSM 与 ZOH 离散化公式"
+      },
+      {
+        "title": "MIT 18.03 官方课程主页（一阶 ODE 与矩阵指数）",
+        "source": "MIT OpenCourseWare",
+        "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+        "note": "复习积分因子与常数变易法的最佳本科教材"
+      },
+      {
+        "title": "B站双语检索：Mamba ZOH 离散化逐行推导",
+        "source": "Bilibili（国内直连）",
+        "url": "https://search.bilibili.com/all?keyword=Mamba%20ZOH%20离散化",
+        "note": "对照一步步看懂积分区间换元"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "选择性 SSM (ZOH) 线性扫描 + 伪标签校准对比损失（PyTorch 最小片段）",
+    "language": "python",
+    "summary": "约 27 行 PyTorch 代码演示如何对构造好的多视图序列执行 ZOH 离散化线性递推，并用高置信伪标签屏蔽假负样本。",
+    "code": "import torch\nimport torch.nn.functional as F\n\ndef selective_ssm_scan(x_seq: torch.Tensor, A_diag: torch.Tensor, B: torch.Tensor, delta: torch.Tensor) -> torch.Tensor:\n    \"\"\"\n    x_seq: [L, d], A_diag: [d] (负实数), B: [L, d], delta: [L, d] (正步长)\n    \"\"\"\n    A_bar = torch.exp(delta * A_diag.unsqueeze(0))         # [L, d] ZOH 离散转移\n    B_bar = delta * B                                      # [L, d] 一阶近似输入矩阵\n    h = torch.zeros_like(x_seq[0])\n    outs = []\n    for t in range(x_seq.size(0)):\n        h = A_bar[t] * h + B_bar[t] * x_seq[t]\n        outs.append(h)\n    return torch.stack(outs, dim=0)                        # [L, d]\n\ndef debiased_contrastive_loss(z1: torch.Tensor, z2: torch.Tensor, pseudo_labels: torch.Tensor, tau: float = 0.2) -> torch.Tensor:\n    z1, z2 = F.normalize(z1, dim=-1), F.normalize(z2, dim=-1)\n    sim = torch.exp((z1 @ z2.T) / tau)\n    same_cluster = (pseudo_labels[:, None] == pseudo_labels[None, :])\n    eye = torch.eye(z1.size(0), device=z1.device, dtype=torch.bool)\n    neg_mask = (~same_cluster) & (~eye)                    # 屏蔽同类假负样本\n    pos = torch.diag(sim)\n    denom = pos + (sim * neg_mask).sum(dim=-1)\n    return -torch.log(pos / (denom + 1e-8)).mean()"
+  },
+  "flashcards": [
+    {
+      "id": "fc_mglc_gnn_vs_trans",
+      "tag": "范式对比",
+      "question": "在多视图样本关系建模中，GNN 和 Transformer 各自有什么局限促使本文转向 Mamba？",
+      "answer": "GNN 擅长局部结构但难以建模长程全局依赖（簇间分离度弱）；Transformer 擅长全局聚合但复杂度高达 $\\mathcal{O}(N^2)$，且注意力平滑效应会削弱细粒度局部结构。"
+    },
+    {
+      "id": "fc_mglc_fn",
+      "tag": "对比校准",
+      "question": "MGLC 中的 Dual Calibration Contrastive Learning 如何缓解假负样本（false negatives）？",
+      "answer": "利用高置信度聚类伪标签指导对比学习，自适应校准特征与语义表征，避免把同属一个语义簇的相似样本误当成负样本推开。"
+    },
+    {
+      "id": "fc_mamba_zoh",
+      "tag": "定理推导",
+      "question": "ZOH 离散化公式中的步长 $\\Delta_k$ 变大或变小时，对状态转移 $\\bar{\\mathbf{A}}_k = \\exp(\\Delta_k\\mathbf{A})$ 有什么物理意义？",
+      "answer": "由于 $\\mathbf{A}$ 主对角为负值，$\\Delta_k$ 越大则 $\\exp(\\Delta_k\\mathbf{A})$ 越小，表示遗忘更多历史状态、专注当前新输入；$\\Delta_k$ 越小则 $\\bar{\\mathbf{A}}_k \\to \\mathbf{I}$，更多保留历史全局上下文。"
+    },
+    {
+      "id": "fc_mglc_seq",
+      "tag": "工程注意",
+      "question": "将无向图或无序样本集合排成一维序列送入 Mamba 时，最需要注意什么问题？",
+      "answer": "样本排序方式（如按局部邻域 DFS/BFS 排序或聚类原型排序）会影响状态递推的局部连续性，因此常需要结构感知排序或双向扫描来消除顺序偏置。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "在需要同时兼顾“全数据集全局上下文”和“局部邻域细节”且样本数 $N$ 较大时，用线性复杂度的 Mamba 扫描替代 $\\mathcal{O}(N^2)$ 自注意力。",
+      "在对比学习分母中利用高置信伪标签屏蔽同簇假负样本，直接提升簇内紧凑性。"
+    ],
+    "critique": [
+      "Mamba 天生是因果有序序列模型，对于本身没有自然先后顺序的多视图样本集合，序列化策略与扫描方向的设计会显著影响稳定性。",
+      "伪标签校准高度依赖早期聚类的准确率：若训练初期伪标签错误较多，过早屏蔽“假负样本”反而可能把不同类别的难负样本放过。"
+    ],
+    "next_ideas": [
+      "【可做实验】在你的对比多视图聚类中测试“延迟开启伪标签假负样本屏蔽”（如前 30 个 epoch 用标准 InfoNCE，后期开启双校准）对 ACC/NMI 的提升。",
+      "【可做实验】对比 Transformer 融合头 vs. 双向 Cross-Mamba 融合头在大规模数据集上的显存占用与训练耗时。"
+    ]
+  },
+  "reflection_prompts": [
+    "在将无序的多视图样本构造为 Mamba 序列时，如果先按粗聚类簇排序再做局部扫描，是否比随机排序更稳定？",
+    "如果视图间存在部分不对齐（PVC）或视图缺失（IMVC），Cross-Mamba Fusion 应如何处理缺失位置的状态更新？",
+    "除了单向扫描，双向 Mamba（Forward + Backward）在多视图结构序列建模中是否能进一步消除位置衰减偏差？"
+  ],
+  "verification": {
+    "source": "OpenAlex",
+    "verified_at": "2026-12-06",
+    "abstract_excerpt": "To address these limitations, we propose a novel end-to-end MVC framework called Mamba-Driven Multi-View Discriminative Clustering via Global-Local Cross-View Sequence Modeling (MGLC). By flexibly constructing multi-view sequences, MGLC fully exploits the efficient sequence modeling capabilities of Mamba to jointly model cross-view dependencies and global-local structural relationships among samples. Furthermore, MGLC introduces a Cross-Mamba Fusion module to dynamically integrate cross-view and global-local structural representations. Additionally, MGLC incorporates a Dual Calibration Contrastive Learning module, guided by high-confidence pseudo-labels, that adaptively refines both feature and semantic representations while mitigating false negatives among semantically similar samples."
+  }
+}

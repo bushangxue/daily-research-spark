@@ -1,7 +1,789 @@
 {
-  "last_updated": "2026-12-02T00:03:35+00:00",
-  "total_briefs": 2,
+  "last_updated": "2026-12-09T07:36:19+00:00",
+  "total_briefs": 9,
   "briefs": [
+    {
+      "date": "2026-12-09",
+      "title": "CAFE: Cross-View Adaptive Fusion and Cluster Center Enhancement for Robust Multi-View Clustering",
+      "short_name": "CAFE",
+      "venue": "IEEE TPAMI 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/tpami.2026.3708284",
+      "tags": [
+        "鲁棒多视图聚类",
+        "双层自适应融合",
+        "簇中心对齐增强",
+        "二阶邻近假负样本修正"
+      ],
+      "one_line_intuition": "一边用“视图级 + 样本级”双权重做精细融合，一边把单视图簇中心和融合视图簇中心双向对齐，再借助“朋友的朋友”（二阶邻近图）揪出藏在远处的假负样本。",
+      "math_topics": [
+        "深度聚类 KL 散度自训练与 Student-t 软分配",
+        "图上的二阶邻近度 (Second-Order Proximity)",
+        "视图级与样本级双重注意力/门控加权"
+      ],
+      "math_foundations": [
+        {
+          "id": "dec_kl_clustering",
+          "topic": "深度聚类 KL 散度自训练与 Student-t 软分配",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大二概率论（KL 散度）和基本求导：把样本到每个簇中心的距离变成柔和的概率 $q_{ik}$，然后把高概率平方放大做成更自信的目标 $p_{ik}$，让 $q$ 去追着 $p$ 跑，簇就会自动越聚越紧！",
+          "why_needed": "理解深度多视图聚类中簇中心增强（Cluster Center Enhancement）与中心对齐的标准数学载体。",
+          "target_depth": "能看懂 Student-t 核 $q_{ik}$ 为什么抗离群点，以及 $p_{ik} = \\frac{q_{ik}^2 / f_k}{\\sum_{k'} q_{ik'}^2 / f_{k'}}$ 如何实现锐化与防空簇。",
+          "videos": [
+            {
+              "title": "B站双语检索：深度嵌入式聚类 (DEC) 与 KL 聚类损失详解",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=深度聚类%20DEC%20KL散度",
+              "note": "配合示意图看懂自训练目标分布 $p_{ik}$ 如何收紧簇边界"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Xie et al., Unsupervised Deep Embedding for Clustering Analysis (ICML 2016)",
+              "level_tag": "DEC 奠基论文",
+              "url": "https://arxiv.org/abs/1511.06335",
+              "note": "Student-t 软分配与 KL 散度自训练原始出处"
+            }
+          ],
+          "recommended_reading": "Xie et al. (arXiv:1511.06335)"
+        },
+        {
+          "id": "second_order_proximity",
+          "topic": "图上的二阶邻近度 (Second-Order Proximity)",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大一线性代数（矩阵乘法 $\\mathbf{A}\\mathbf{A}^\\top$）：在社交网络里，“两个人没有直接加好友（一阶为 0），但有 10 个共同好友（二阶很高）”，说明他们大概率属于同一个圈子！",
+          "why_needed": "CAFE 专门开发二阶邻近图嵌入，用来发现特征空间较远但结构相关的真实同类样本以修正假负样本。",
+          "target_depth": "理解为什么矩阵乘积 $\\mathbf{S}\\mathbf{S}^\\top$ 的第 $(i,j)$ 项精确度量样本 $i$ 与 $j$ 共享邻居的加权数量。",
+          "videos": [
+            {
+              "title": "B站双语检索：Stanford CS224W 图节点相似性与结构嵌入",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=CS224W%20图神经网络%20中英字幕",
+              "note": "结合 LINE / Node2Vec 理解一阶与二阶邻近度区别"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS224W 官方课程主页",
+              "level_tag": "Stanford 官方主页",
+              "url": "http://web.stanford.edu/class/cs224w/",
+              "note": "查阅共同邻居（Common Neighbors）与图表示学习讲义"
+            }
+          ],
+          "recommended_reading": "Stanford CS224W 图结构相似性讲义"
+        },
+        {
+          "id": "adaptive_dual_weighting",
+          "topic": "视图级与样本级双重注意力/门控加权",
+          "level": "前置直觉",
+          "undergrad_bridge": "视图级权重回答“第 2 个传感器整体靠不靠谱”，样本级权重回答“第 50 个样本在第 2 个传感器上有没有突然遮挡/坏掉”。两层权重相乘，精细到每一个样本的每一个模态！",
+          "why_needed": "对应 CAFE 解决跨视图一致性与互补性协同融合的第一个核心模块。",
+          "target_depth": "理解 Softmax / Sigmoid 门控如何在端到端反传中自动降权低质量视图或离群样本。",
+          "videos": [
+            {
+              "title": "3Blue1Brown 官方 B站空间：深度学习中的注意力与加权",
+              "source": "Bilibili 官方号（中文字幕直连）",
+              "url": "https://space.bilibili.com/88461692",
+              "note": "建立动态权重门控的几何直觉"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS229 官方讲义主页",
+              "level_tag": "Stanford 官方讲义",
+              "url": "https://cs229.stanford.edu/",
+              "note": "回顾 Softmax 概率归一化与梯度性质"
+            }
+          ],
+          "recommended_reading": "Stanford CS229 Softmax 章节"
+        }
+      ],
+      "derivation_id": "student_t_kl_clustering",
+      "derivation_title": "从 0 推导：深度聚类 KL 散度自训练（Student-t 软分配与目标分布锐化）",
+      "derivation_category": "深度聚类 · 原型自训练基石",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-08",
+      "title": "Learning Disentangled Representations for Generalized Multi-View Clustering",
+      "short_name": "GMAE",
+      "venue": "IEEE TPAMI 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/tpami.2026.3687339",
+      "tags": [
+        "广义多视图聚类",
+        "解耦表征学习",
+        "对抗分布对齐",
+        "互信息调控"
+      ],
+      "one_line_intuition": "把每个视图的特征一分为二——“共有部分”用对抗判别器对齐成干净的聚类共识，“特有部分”保留各自互补细节并用互信息调控防止纠缠与坍塌，同时通吃完整与不完整 MVC。",
+      "math_topics": [
+        "生成对抗网络 (GAN) 极小极大博弈与 JS 散度",
+        "解耦表征学习 (Shared vs. Specific Factorization)",
+        "表征坍塌 (Representation Collapse) 与互信息防止平凡解"
+      ],
+      "math_foundations": [
+        {
+          "id": "gan_minimax_js",
+          "topic": "生成对抗网络 (GAN) 极小极大博弈与 JS 散度",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大二概率论（期望与对数求导）就能看透对抗训练：判别器像鉴宝师，编码器像造假师；当鉴宝师练到最优时，造假师的损失函数正好等于两个分布之间的 Jensen-Shannon（JS）散度！",
+          "why_needed": "GMAE 专门构造了 cross-view adversarial discriminators 来对齐跨视图分布。",
+          "target_depth": "能手推最优判别器 $D^*(x) = \\frac{p_1(x)}{p_1(x)+p_2(x)}$，并看出它如何等价于最小化 JS 散度。",
+          "videos": [
+            {
+              "title": "B站双语检索：GAN 生成对抗网络数学原理与 JS 散度推导",
+              "source": "Bilibili（国内直连 · 精讲）",
+              "url": "https://search.bilibili.com/all?keyword=GAN%20JS散度%20推导",
+              "note": "看懂极大极小博弈如何变成概率分布距离最小化"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Goodfellow et al., Generative Adversarial Nets (NeurIPS 2014)",
+              "level_tag": "GAN 原论文",
+              "url": "https://arxiv.org/abs/1406.2661",
+              "note": "第 4 节完整证明了最优判别器与 JS 散度等价性"
+            }
+          ],
+          "recommended_reading": "Goodfellow et al. (arXiv:1406.2661) 第 4 节"
+        },
+        {
+          "id": "disentangled_repr",
+          "topic": "解耦表征学习 (Shared vs. Specific Factorization)",
+          "level": "前置直觉",
+          "undergrad_bridge": "好比把每个学生的成绩拆成“公共课平均分（共有语义）”和“特长加分（视图特有）”，只拿公共课去统一排名，而把特长留着解释各自差异，这样既公平又不丢信息。",
+          "why_needed": "理解为什么双路径自编码器能解决 view-distribution entanglement。",
+          "target_depth": "理解为什么共有嵌入与特有嵌入之间需要正交或最小化互信息约束，防止编码器把所有信息全塞进其中一条路径。",
+          "videos": [
+            {
+              "title": "B站检索：解耦表征学习 (Disentangled Representation) 入门",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=解耦表征学习",
+              "note": "了解共有-私有分解在多模态学习中的典型设计"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS229 官方讲义主页（自编码器与降维）",
+              "level_tag": "Stanford 官方讲义",
+              "url": "https://cs229.stanford.edu/",
+              "note": "巩固自编码器重构瓶颈与潜空间结构概念"
+            }
+          ],
+          "recommended_reading": "Stanford CS229 自编码器与表征章节"
+        },
+        {
+          "id": "representation_collapse",
+          "topic": "表征坍塌 (Representation Collapse) 与互信息防止平凡解",
+          "level": "进阶延伸",
+          "undergrad_bridge": "如果只要求“视图 1 和视图 2 的输出尽量像”，网络最偷懒的作弊方法就是把所有样本都输出成全零向量 $[0,0,\\dots,0]$！这就是表征坍塌。加了重构或互信息下界，模型就不敢偷懒全输出零了。",
+          "why_needed": "论文明确指出通过策略性调控互信息来防止 representation collapse。",
+          "target_depth": "能识别对齐损失中的平凡解陷阱，并列举至少两种防坍塌约束（重构 / 互信息 / 均匀性）。",
+          "videos": [
+            {
+              "title": "B站双语检索：自监督学习中的表征坍塌与防止策略",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=对比学习%20表征坍塌",
+              "note": "理解为什么仅有对齐项必坍塌"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Wang & Isola, Alignment and Uniformity on the Hypersphere (ICML 2020)",
+              "level_tag": "经典理论论文",
+              "url": "https://arxiv.org/abs/2005.10242",
+              "note": "从几何视角理解非平凡表征的必要性"
+            }
+          ],
+          "recommended_reading": "ICML 2020 Alignment & Uniformity (arXiv:2005.10242)"
+        }
+      ],
+      "derivation_id": "gan_js_divergence",
+      "derivation_title": "从 0 推导：对抗判别器最优解与 Jensen-Shannon (JS) 散度等价定理",
+      "derivation_category": "对抗学习 · 分布对齐核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Wasserstein-Aligned Hyperbolic Multi-View Clustering",
+      "short_name": "WAH",
+      "venue": "AAAI 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1609/aaai.v40i31.39851",
+      "tags": [
+        "多视图聚类 (MVC)",
+        "双曲表征学习",
+        "洛伦兹流形",
+        "切片 Wasserstein 距离"
+      ],
+      "one_line_intuition": "与其在双曲空间里只盯着单个样本对做脆弱的“点对点硬拉近”，不如用洛伦兹流形承载层次结构，再用双曲切片 Wasserstein 距离把各视图的整体流形分布对齐，最后通过软聚类分配统一跨视图语义。",
+      "math_topics": [
+        "洛伦兹双曲流形与双曲内积",
+        "最优传输与切片 Wasserstein 距离",
+        "双曲流形切片投影与测地线几何",
+        "软聚类分配与跨视图语义一致性"
+      ],
+      "math_foundations": [
+        {
+          "id": "lorentz_hyperbolic_manifold",
+          "topic": "洛伦兹双曲流形与双曲内积",
+          "level": "前置直觉",
+          "undergrad_bridge": "只需大一线性代数（向量内积、双曲线方程 $x_0^2 - x_1^2 = 1$）即可入门：把欧氏点积的第一项改成负号，空间就会从“平直桌面”弯成“无限向外扩张的马鞍面”。",
+          "why_needed": "理解 WAH 如何把多视图特征嵌入洛伦兹流形 $\\mathbb{L}_K^d$，以及为什么双曲空间能用很小维度装下树状层次语义。",
+          "target_depth": "能看懂洛伦兹内积 $\\langle \\mathbf{x}, \\mathbf{y} \\rangle_{\\mathcal{L}}$、流形约束 $\\langle \\mathbf{x}, \\mathbf{x} \\rangle_{\\mathcal{L}} = -1/K$ 与测地距离 $\\operatorname{arcosh}$ 公式的几何含义。",
+          "videos": [
+            {
+              "title": "3Blue1Brown 官方 B站空间：《线性代数的本质》（内积与几何变换）",
+              "source": "Bilibili 官方号（中文字幕直连）",
+              "url": "https://space.bilibili.com/88461692",
+              "note": "先巩固内积、度量张量与非线性空间变换的几何直觉"
+            },
+            {
+              "title": "B站双语检索：非欧几何与双曲空间机器学习科普",
+              "source": "Bilibili（国内直连 · 中文讲解）",
+              "url": "https://search.bilibili.com/all?keyword=双曲空间%20机器学习%20洛伦兹模型",
+              "note": "直观对比庞加莱圆盘与洛伦兹双曲面模型的几何形态"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Nickel & Kiela, Learning Continuous Hierarchies in the Lorentz Model of Hyperbolic Geometry (ICML 2018)",
+              "level_tag": "经典理论论文",
+              "url": "https://arxiv.org/abs/1806.03417",
+              "note": "洛伦兹模型在表征学习中的奠基之作，推导清晰且数值稳定性分析透彻"
+            },
+            {
+              "title": "MIT 18.06 官方课程主页（内积与二次型章节）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+              "note": "理解不定二次型与正交投影的本科线代基础"
+            }
+          ],
+          "recommended_reading": "ICML 2018 Lorentz Model 原文 + MIT 18.06 二次型章节"
+        },
+        {
+          "id": "sliced_wasserstein_ot",
+          "topic": "最优传输与切片 Wasserstein 距离",
+          "level": "核心数学工具",
+          "undergrad_bridge": "把两堆沙子从一种形状搬成另一种形状，“搬运总功最小的方案”就是 Wasserstein 距离；高维太难搬，就把它投影到很多条一维直线上各自排序再求平均。",
+          "why_needed": "这是 WAH 全局分布对齐损失 $\\mathcal{L}_{\\text{HSW}}$ 的核心度量工具，决定了跨视图全局对齐的计算复杂度与可微性。",
+          "target_depth": "理解为什么一维 Wasserstein 距离只需排序即可闭式求解，以及随机切片如何把 $\\mathcal{O}(N^3)$ 复杂度降到 $\\mathcal{O}(LN\\log N)$。",
+          "videos": [
+            {
+              "title": "B站双语检索：最优传输 (Optimal Transport) 与 Wasserstein 距离推导",
+              "source": "Bilibili（国内直连 · 中文精讲）",
+              "url": "https://search.bilibili.com/all?keyword=Optimal%20Transport%20Wasserstein%20距离",
+              "note": "从搬土问题讲到 1D 闭式解与深度学习分布对齐"
+            },
+            {
+              "title": "B站双语检索：MIT 18.065 矩阵方法（Gilbert Strang）",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20矩阵方法",
+              "note": "巩固线性投影与分布距离优化的矩阵直觉"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Cuturi, Sinkhorn Distances: Lightspeed Computation of Optimal Transport (NeurIPS 2013)",
+              "level_tag": "经典论文",
+              "url": "https://arxiv.org/abs/1306.0895",
+              "note": "对比熵正则 OT 与切片 Wasserstein 两条加速路线"
+            },
+            {
+              "title": "MIT RES.6-012 官方课程主页（概率分布与期望）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+              "note": "补充累积分布函数（CDF）与分位数函数基础"
+            }
+          ],
+          "recommended_reading": "MIT RES.6-012 分位数基础 + 最优传输 1D 排序定理"
+        },
+        {
+          "id": "horosphere_busemann_proj",
+          "topic": "双曲流形切片投影与测地线几何",
+          "level": "核心数学工具",
+          "undergrad_bridge": "在平直空间里我们用直线 $\\mathbf{x}^\\top \\boldsymbol{\\theta}$ 做投影；到了弯曲的双曲空间，直线变成“测地线”，等高线变成“极限球（Horosphere）”，沿测地线投影后就能继续用一维排序！",
+          "why_needed": "理解为什么欧氏切片投影不能直接套在双曲向量上，而必须使用尊重流形曲率的双曲切片（Hyperbolic Sliced）投影。",
+          "target_depth": "理解 Busemann 函数或测地投影如何把 $\\mathbb{L}_K^d$ 上的点映射到一维实轴 $\\mathbb{R}$，并保持流形度量一致性。",
+          "videos": [
+            {
+              "title": "B站双语检索：黎曼流形与测地线直观理解",
+              "source": "Bilibili（国内直连 · 中文讲解）",
+              "url": "https://search.bilibili.com/all?keyword=黎曼流形%20测地线%20直观",
+              "note": "建立弯曲空间中“最短路径”与切空间映射的几何图像"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Bonet et al., Hyperbolic Sliced-Wasserstein via Geodesic and Horospherical Projections (2022)",
+              "level_tag": "核心理论论文",
+              "url": "https://arxiv.org/abs/2206.08780",
+              "note": "系统推导了双曲空间中测地投影与极限球投影的 Sliced-Wasserstein 定义"
+            }
+          ],
+          "recommended_reading": "Bonet et al. (arXiv:2206.08780) 第 2–3 节几何图示"
+        },
+        {
+          "id": "soft_cluster_assignment",
+          "topic": "软聚类分配与跨视图语义一致性",
+          "level": "进阶延伸",
+          "undergrad_bridge": "只需概率论与信息论基础（KL 散度、Softmax）：与其让每个样本非此即彼地属于某一个簇，不如给它一个“属于各簇的概率分布”，再让不同视图给出的概率分布尽量一致。",
+          "why_needed": "理解 WAH 在全局分布对齐之后，如何进一步通过软聚类分配（soft cluster assignments）完成最终无监督聚类的跨视图语义对齐。",
+          "target_depth": "掌握基于流形距离的软分配核函数（如 t-分布或双曲距离 Softmax）以及跨视图分布一致性正则项。",
+          "videos": [
+            {
+              "title": "B站双语检索：Stanford CS229 机器学习（聚类与 EM 软分配）",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20聚类",
+              "note": "从 GMM 软分配自然过渡到深度软聚类"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS229 官方讲义（Unsupervised Learning / Clustering）",
+              "level_tag": "Stanford 官方讲义",
+              "url": "https://cs229.stanford.edu/",
+              "note": "梳理硬聚类（K-means）与软聚类（EM/概率分配）的联系"
+            }
+          ],
+          "recommended_reading": "Stanford CS229 无监督学习与聚类讲义"
+        }
+      ],
+      "derivation_id": "wasserstein_1d_sliced",
+      "derivation_title": "从 0 推导：一维 Wasserstein 距离的排序闭式解与 Sliced-Wasserstein 投影加速",
+      "derivation_category": "最优传输 · 分布对齐核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-06",
+      "title": "Mamba-Driven Multi-View Discriminative Clustering via Global-Local Cross-View Sequence Modeling",
+      "short_name": "MGLC",
+      "venue": "AAAI 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1609/aaai.v40i34.40082",
+      "tags": [
+        "多视图聚类 (MVC)",
+        "Mamba 状态空间模型",
+        "全局-局部序列建模",
+        "双校准对比学习"
+      ],
+      "one_line_intuition": "用线性复杂度的 Mamba 替代 $\\mathcal{O}(N^2)$ Transformer，把跨视图与“全局-局部”样本关系排成序列来做状态空间扫描融合，再用高置信伪标签双校准对比学习避免把同类样本误伤成负样本。",
+      "math_topics": [
+        "连续线性时不变系统与状态空间模型 (SSM)",
+        "对比学习中的假负样本 (False Negatives) 问题",
+        "全局-局部结构融合与复杂度权衡"
+      ],
+      "math_foundations": [
+        {
+          "id": "ssm_ode_basics",
+          "topic": "连续线性时不变系统与状态空间模型 (SSM)",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大一微积分（一阶常微分方程 $h'(t) = a h(t) + b x(t)$ 的常数变易法/积分因子法）就能完全推通！Mamba 的核心公式不过是把标量微分方程写成了矩阵形式。",
+          "why_needed": "Mamba 是本文 MGLC 架构的骨干引擎，理解状态空间方程才能明白为何它能以线性复杂度建模全局-局部序列。",
+          "target_depth": "会解一阶线性常微分方程，并理解 $\\mathbf{h}_k = \\bar{\\mathbf{A}}\\mathbf{h}_{k-1} + \\bar{\\mathbf{B}}x_k$ 为什么是线性递推。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT 18.03 常微分方程 (ODE) 与矩阵指数",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%2018.03%20常微分方程",
+              "note": "巩固一阶线性微分方程与矩阵指数 $e^{\\mathbf{A}t}$ 求解"
+            },
+            {
+              "title": "B站检索：Mamba 与状态空间模型 (SSM) 原理精讲",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=Mamba%20状态空间模型%20原理",
+              "note": "对比 Transformer 注意力与 Mamba 选择性扫描的复杂度差异"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.03 官方课程主页（Differential Equations）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-03-differential-equations-spring-2010/",
+              "note": "系统回顾常微分方程积分因子与指数响应"
+            },
+            {
+              "title": "Gu & Dao, Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+              "level_tag": "Mamba 原论文",
+              "url": "https://arxiv.org/abs/2312.00752",
+              "note": "理解选择性参数 $\\Delta_t, B_t, C_t$ 与硬件感知并行扫描"
+            }
+          ],
+          "recommended_reading": "MIT 18.03 + Mamba 原论文 (arXiv:2312.00752)"
+        },
+        {
+          "id": "false_negative_contrastive",
+          "topic": "对比学习中的假负样本 (False Negatives) 问题",
+          "level": "前置直觉",
+          "undergrad_bridge": "在无监督对比学习里，我们把“除了自己之外的所有样本”都当负样本推开；但同一类有成百上千个样本，把同类的同学也当负样本推走，就会把原本该聚在一起的簇撕裂！",
+          "why_needed": "理解 MGLC 为什么要在 Cross-Mamba Fusion 之外专门加一个伪标签引导的双校准对比模块。",
+          "target_depth": "理解为什么高置信伪标签可以用来识别并屏蔽同类假负样本。",
+          "videos": [
+            {
+              "title": "B站双语检索：对比学习假负样本与去偏对比损失",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=对比学习%20假负样本",
+              "note": "直观理解“同类相斥”如何损害聚类紧凑性"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Chuang et al., Debiased Contrastive Learning (NeurIPS 2020)",
+              "level_tag": "经典理论论文",
+              "url": "https://arxiv.org/abs/2007.00224",
+              "note": "分析对比学习中假负样本对聚类表征的理论危害"
+            }
+          ],
+          "recommended_reading": "Debiased Contrastive Learning (arXiv:2007.00224)"
+        },
+        {
+          "id": "global_local_graph_seq",
+          "topic": "全局-局部结构融合与复杂度权衡",
+          "level": "进阶延伸",
+          "undergrad_bridge": "邻接矩阵跳数少（只看 1-2 跳邻居）像“只问同桌”，全局全连接像“全班大喊”。把局部邻居和全局原型拼成短序列交给线性扫描器，就能同时听清同桌和全班的意见。",
+          "why_needed": "理解 MGLC 相比 GNN 和 Transformer 的定位差异。",
+          "target_depth": "理解 $\\mathcal{O}(N^2)$ 自注意力与 $\\mathcal{O}(L)$ 状态空间扫描在表征长序列样本时的显存/计算边界。",
+          "videos": [
+            {
+              "title": "B站双语检索：Stanford CS224W 图神经网络表达能力",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=CS224W%20图神经网络%20中英字幕",
+              "note": "理解局部消息传递的过挤压与长程依赖局限"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS224W 官方课程主页",
+              "level_tag": "Stanford 官方主页",
+              "url": "http://web.stanford.edu/class/cs224w/",
+              "note": "图结构全局与局部表达能力对比"
+            }
+          ],
+          "recommended_reading": "Stanford CS224W 图表达能力章节"
+        }
+      ],
+      "derivation_id": "ssm_zoh_discretization",
+      "derivation_title": "从 0 推导：状态空间模型 (SSM / Mamba) 的零阶保持 (ZOH) 离散化公式",
+      "derivation_category": "序列建模 · 状态空间核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-05",
+      "title": "Structure-Aware Conditional Diffusion Generation for Incomplete Multi-View Clustering",
+      "short_name": "SACDG",
+      "venue": "IEEE TKDE 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/tkde.2026.3673320",
+      "tags": [
+        "不完整多视图聚类 (IMVC)",
+        "条件扩散生成",
+        "图结构先验",
+        "DDIM 确定性采样"
+      ],
+      "one_line_intuition": "用条件扩散模型来“脑补”缺失视图，但不再盲目生成——训练时把局部邻域图结构通过交叉注意力喂给扩散去噪网络、用伪标签拉齐语义；推理时用跨视图融合图引导 DDIM 加速去噪，又快又准地恢复缺失表征。",
+      "math_topics": [
+        "去噪扩散概率模型 (DDPM) 前向加噪与逆向去噪",
+        "DDIM 非马尔可夫确定性加速采样",
+        "交叉注意力 (Cross-Attention) 条件注入机制"
+      ],
+      "math_foundations": [
+        {
+          "id": "ddpm_forward_reverse",
+          "topic": "去噪扩散概率模型 (DDPM) 前向加噪与逆向去噪",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大二概率论（独立高斯分布相加的性质：$\\mathcal{N}(0, \\sigma_1^2) + \\mathcal{N}(0, \\sigma_2^2) = \\mathcal{N}(0, \\sigma_1^2 + \\sigma_2^2)$）就能彻底看懂扩散模型是怎么把一张数据慢慢变成纯噪声、再一步步去噪还原的！",
+          "why_needed": "理解 SACDG 训练时如何加噪、预测噪声 $\\boldsymbol{\\epsilon}_\\theta$，以及为什么每步都离不开 $\\sqrt{\\bar{\\alpha}_t}$。",
+          "target_depth": "能独立推导出 $\\mathbf{x}_t = \\sqrt{\\bar{\\alpha}_t}\\mathbf{x}_0 + \\sqrt{1-\\bar{\\alpha}_t}\\boldsymbol{\\epsilon}$ 的闭式递推。",
+          "videos": [
+            {
+              "title": "B站双语检索：扩散模型 (DDPM) 数学推导全解",
+              "source": "Bilibili（国内直连 · 精讲）",
+              "url": "https://search.bilibili.com/all?keyword=扩散模型%20DDPM%20数学推导",
+              "note": "配合公式一步步看清重参数化与噪声预测目标"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Ho et al., Denoising Diffusion Probabilistic Models (NeurIPS 2020)",
+              "level_tag": "DDPM 奠基论文",
+              "url": "https://arxiv.org/abs/2006.11239",
+              "note": "扩散模型标准数学符号与前向闭式解原始出处"
+            }
+          ],
+          "recommended_reading": "Ho et al. (arXiv:2006.11239) 第 2-3 节"
+        },
+        {
+          "id": "ddim_deterministic",
+          "topic": "DDIM 非马尔可夫确定性加速采样",
+          "level": "核心数学工具",
+          "undergrad_bridge": "DDPM 像醉汉下山一样每步都加随机抖动，所以要走 1000 步；DDIM 发现只要保持每一步的边缘分布不变，完全可以把随机抖动系数设成 $0$，变成确定性 ODE 滑梯，20 步就能稳稳落地！",
+          "why_needed": "论文明确指出推理时使用 deterministic DDIM sampling 解决传统生成式插补速度慢的痛点。",
+          "target_depth": "理解 DDIM 为什么能跳步采样且相同初值总能恢复出确定性一致的表征。",
+          "videos": [
+            {
+              "title": "B站检索：DDIM 加速采样原理与公式推导",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=DDIM%20原理%20推导",
+              "note": "对比 DDPM 与 DDIM 逆向更新公式的区别"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Song et al., Denoising Diffusion Implicit Models (ICLR 2021)",
+              "level_tag": "DDIM 原论文",
+              "url": "https://arxiv.org/abs/2010.02502",
+              "note": "理解确定性逆向轨迹与跳步加速公式"
+            }
+          ],
+          "recommended_reading": "Song et al. (arXiv:2010.02502)"
+        },
+        {
+          "id": "cross_attention_cond",
+          "topic": "交叉注意力 (Cross-Attention) 条件注入机制",
+          "level": "前置直觉",
+          "undergrad_bridge": "只需大一线性代数（矩阵乘法与 Softmax）：待去噪的缺失特征当 Query 去“提问”，图邻域结构先验当 Key/Value 提供“参考答案”，按相似度加权把图结构信息精准填进特征里。",
+          "why_needed": "SACDG 用 cross-attention 把局部邻域图结构先验注入扩散噪声预测网络。",
+          "target_depth": "能写出 $\\operatorname{Softmax}(QK^\\top/\\sqrt{d})V$ 中 $Q, K, V$ 各自来自哪个模态/结构。",
+          "videos": [
+            {
+              "title": "B站双语检索：Transformer 与 Attention 机制直观解析",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=Transformer%20注意力机制%20直观",
+              "note": "快速建立 Query/Key/Value 信息检索的几何画面"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Vaswani et al., Attention Is All You Need (NeurIPS 2017)",
+              "level_tag": "经典论文",
+              "url": "https://arxiv.org/abs/1706.03762",
+              "note": "Scaled Dot-Product Attention 标准定义"
+            }
+          ],
+          "recommended_reading": "Attention Is All You Need (arXiv:1706.03762)"
+        }
+      ],
+      "derivation_id": "ddpm_forward_closed_form",
+      "derivation_title": "从 0 推导：扩散模型前向加噪闭式解（重参数化与 $\\sqrt{\\bar{\\alpha}_t}$ 递推）",
+      "derivation_category": "生成式模型 · 扩散概率核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-04",
+      "title": "Enhancing Multi-View Clustering: A Sufficient Information-Theoretic Approach for Consistency Acquisition and Redundancy Elimination",
+      "short_name": "STMVC",
+      "venue": "IEEE TPAMI 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/tpami.2026.3665701",
+      "tags": [
+        "多视图聚类 (MVC)",
+        "信息论与变分下界",
+        "一致性获取",
+        "冗余消除"
+      ],
+      "one_line_intuition": "用信息论变分下界把跨视图融合写成“最大化共享语义互信息 + 最小化视图特有冗余信息”，在贝叶斯错误率理论护航下同时搞定完整 MVC、不完整 IMVC 和单视图聚类。",
+      "math_topics": [
+        "信息熵、条件熵与互信息 (Mutual Information)",
+        "变分推理与互信息变分下界 (ELBO / Barber-Agakov)",
+        "贝叶斯错误率与多视图充分性"
+      ],
+      "math_foundations": [
+        {
+          "id": "shannon_entropy_mi",
+          "topic": "信息熵、条件熵与互信息 (Mutual Information)",
+          "level": "前置直觉",
+          "undergrad_bridge": "只需大二概率论（联合分布与边缘分布）就能懂：信息熵 $H(X)$ 度量“不确定度”，互信息 $I(X;Z) = H(X) - H(X\\mid Z)$ 就是“知道 $Z$ 之后，$X$ 的不确定度减少了多少”。",
+          "why_needed": "整篇 STMVC 的核心思想都建立在用互信息量化“一致性”和“冗余性”之上。",
+          "target_depth": "看懂互信息维恩图：$I(X;Y) \\ge 0$ 且等于 $0$ 当且仅当两随机变量完全独立。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT 信息论基础与香农熵",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=信息论%20香农熵%20互信息",
+              "note": "用直观例子理解熵、条件熵与互信息的几何维恩图"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Stanford CS229 官方讲义（KL 散度与信息论基础）",
+              "level_tag": "Stanford 官方讲义",
+              "url": "https://cs229.stanford.edu/",
+              "note": "理清 KL 散度非负性与互信息等价写法"
+            }
+          ],
+          "recommended_reading": "Stanford CS229 信息论与 KL 散度章节"
+        },
+        {
+          "id": "variational_lower_bound",
+          "topic": "变分推理与互信息变分下界 (ELBO / Barber-Agakov)",
+          "level": "核心数学工具",
+          "undergrad_bridge": "遇到真实概率分布 $p(x\\mid z)$ 算不出来怎么办？先随便选一个带神经网络参数的可算分布 $q_\\phi(x\\mid z)$ 去逼近它，利用 $\\operatorname{KL}(p \\| q_\\phi) \\ge 0$ 这条铁律，立刻就能推出一个只包含 $q_\\phi$ 的可优化下界！",
+          "why_needed": "论文直接说明“utilize variational analysis to extract inter-view consistency information”并构造充分表征下界。",
+          "target_depth": "理解为什么把变分近似分布 $q_\\phi$ 优化得越接近真实后验，下界就越紧。",
+          "videos": [
+            {
+              "title": "B站双语检索：变分推断 (VI) 与 ELBO 推导详解",
+              "source": "Bilibili（国内直连 · 精讲）",
+              "url": "https://search.bilibili.com/all?keyword=变分推断%20ELBO%20推导",
+              "note": "配合 Jensen 不等式或 KL 拆分看懂下界怎么来的"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Poole et al., On Variational Bounds of Mutual Information (ICML 2019)",
+              "level_tag": "经典综述论文",
+              "url": "https://arxiv.org/abs/1905.06922",
+              "note": "系统对比了 Barber-Agakov、InfoNCE 等常见互信息变分下界"
+            }
+          ],
+          "recommended_reading": "Poole et al. (arXiv:1905.06922)"
+        },
+        {
+          "id": "bayes_error_rate",
+          "topic": "贝叶斯错误率与多视图充分性",
+          "level": "进阶延伸",
+          "undergrad_bridge": "大二概率论的 Bayes 决策规则：即使上帝把所有数据的真实概率都告诉你，由于类别重叠，最优分类器依然会有的最小错误率就叫贝叶斯错误率（Bayesian error rate）。",
+          "why_needed": "论文专门以贝叶斯错误率作为理论验证工具，证明其充分表征能压低聚类错误率理论下限。",
+          "target_depth": "理解为什么消除冗余不影响最优决策边界，反而能降低有限样本过拟合与方差。",
+          "videos": [
+            {
+              "title": "B站双语检索：Stanford CS229 贝叶斯决策与生成模型",
+              "source": "Bilibili（国内直连 · 中英字幕）",
+              "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20中英字幕",
+              "note": "回顾最大后验决策与 Bayes 错误率概念"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT RES.6-012 官方课程主页（贝叶斯推断章节）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+              "note": "夯实条件概率、最大后验与决策风险基础"
+            }
+          ],
+          "recommended_reading": "MIT RES.6-012 贝叶斯决策章节"
+        }
+      ],
+      "derivation_id": "variational_mi_ib",
+      "derivation_title": "从 0 推导：互信息变分下界 (Barber-Agakov Bound) 与信息瓶颈目标",
+      "derivation_category": "信息论 · 变分表征核心定理",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Tensorized Parameter-Free Multi-View Spectral Clustering Based on Fair Representation Learning",
+      "short_name": "TPSC",
+      "venue": "IEEE TMM 2026",
+      "year": 2026,
+      "url": "https://doi.org/10.1109/tmm.2026.3668481",
+      "tags": [
+        "多视图谱聚类",
+        "张量低秩学习",
+        "无超参自适应",
+        "公平表征学习"
+      ],
+      "one_line_intuition": "把不同视图的谱嵌入矩阵叠成“三阶张量”来抓高阶跨视图一致性，再给每个视图的样本自动分配公平权重，整个过程无需人工调节繁琐平衡超参数。",
+      "math_topics": [
+        "奇异值分解 (SVD) 与矩阵低秩逼近",
+        "三阶张量与张量核范数 (t-SVD / TNN)",
+        "无超参自适应视图加权（Cauchy-Schwarz / 平方根目标）"
+      ],
+      "math_foundations": [
+        {
+          "id": "svd_low_rank",
+          "topic": "奇异值分解 (SVD) 与矩阵低秩逼近",
+          "level": "核心数学工具",
+          "undergrad_bridge": "只需大一线性代数（特征值与正交矩阵）就能懂：任何矩阵都能拆成“旋转 × 拉伸（奇异值） × 旋转”，把小的奇异值置零，就是最接近原矩阵的低秩压缩！",
+          "why_needed": "张量核范数与高阶低秩谱聚类（包括本文的 TPSC）在频域切片上本质都是对矩阵做 SVD 截断/阈值收缩。",
+          "target_depth": "理解为什么保留前 $r$ 个最大奇异值能最小化 Frobenius 范数重构误差。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT 18.065 奇异值分解 (SVD) 专题",
+              "source": "Bilibili（国内直连 · 双语精译）",
+              "url": "https://search.bilibili.com/all?keyword=MIT%2018.065%20奇异值分解",
+              "note": "Gilbert Strang 教授用图像压缩与低秩矩阵直观讲透 SVD"
+            },
+            {
+              "title": "3Blue1Brown 官方 B站空间：《线性代数的本质》",
+              "source": "Bilibili 官方号（中文字幕直连）",
+              "url": "https://space.bilibili.com/88461692",
+              "note": "建立正交矩阵旋转与奇异值拉伸的几何直觉"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.065 官方课程主页（SVD 与 Eckart-Young 定理讲义）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-065-matrix-methods-in-data-analysis-signal-processing-and-machine-learning-spring-2018/",
+              "note": "第 1-7 讲完整覆盖矩阵分解与低秩最优性"
+            }
+          ],
+          "recommended_reading": "MIT 18.065 前 7 讲"
+        },
+        {
+          "id": "tensor_tnn_fft",
+          "topic": "三阶张量与张量核范数 (t-SVD / TNN)",
+          "level": "核心数学工具",
+          "undergrad_bridge": "把一叠 $V$ 张灰度照片摞在一起就是一个三阶张量 $\\mathcal{X} \\in \\mathbb{R}^{N\\times K\\times V}$。沿着第 3 维做一次快速傅里叶变换（FFT），每一层就变成普通二维矩阵，分别做 SVD 就能实现跨视图耦合！",
+          "why_needed": "理解 TPSC 如何通过堆叠各视图谱嵌入矩阵成张量，从而捕捉普通二维矩阵融合抓不到的高阶跨视图一致性。",
+          "target_depth": "掌握 t-SVD 的三步流程：沿第 3 维 FFT → 每个切片做矩阵 SVD → 沿第 3 维 IFFT。",
+          "videos": [
+            {
+              "title": "B站检索：张量分解与 t-SVD 通俗讲解",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=张量分解%20t-SVD",
+              "note": "对照切片视角理解张量乘法与张量核范数"
+            }
+          ],
+          "readings": [
+            {
+              "title": "Lu et al., Tensor Robust Principal Component Analysis (CVPR 2016 / TPAMI)",
+              "level_tag": "t-SVD 奠基论文",
+              "url": "https://arxiv.org/abs/1804.03728",
+              "note": "详细推导了张量核范数与 t-SVD 闭式阈值定理"
+            }
+          ],
+          "recommended_reading": "Lu et al. 张量鲁棒主成分分析 (arXiv:1804.03728)"
+        },
+        {
+          "id": "parameter_free_weighting",
+          "topic": "无超参自适应视图加权（Cauchy-Schwarz / 平方根目标）",
+          "level": "进阶延伸",
+          "undergrad_bridge": "大一不等式就能懂的“自动调权重魔法”：把 $\\sum_v \\sqrt{\\text{loss}_v}$ 当成目标函数，求导后每个视图的权重会自动变成 $w_v = \\frac{1}{2\\sqrt{\\text{loss}_v}}$——误差越小的视图权重自动越大，完全不用手动设超参！",
+          "why_needed": "解释为什么无超参多视图聚类不需要人工调节视图权重或惩罚系数，且天然对噪声视图降权。",
+          "target_depth": "能看懂如何利用拉格朗日乘子或局部平滑残差导出闭式视图/样本权重。",
+          "videos": [
+            {
+              "title": "B站双语检索：MIT 18.06 拉格朗日乘子与最优化",
+              "source": "Bilibili（国内直连）",
+              "url": "https://search.bilibili.com/all?keyword=拉格朗日乘子法%20最优化",
+              "note": "理解带约束优化中隐式权重如何自然涌现"
+            }
+          ],
+          "readings": [
+            {
+              "title": "MIT 18.06 官方课程主页（Linear Algebra）",
+              "level_tag": "MIT 官方主页",
+              "url": "https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/",
+              "note": "巩固正定二次型与对称矩阵瑞利商基础"
+            }
+          ],
+          "recommended_reading": "MIT 18.06 二次型与最优化章节"
+        }
+      ],
+      "derivation_id": "eckart_young_svd",
+      "derivation_title": "从 0 推导：Eckart-Young-Mirsky 定理 —— SVD 截断为何是矩阵最优低秩逼近",
+      "derivation_category": "矩阵分析 · 低秩表征基石",
+      "has_code_lab": true,
+      "flashcard_count": 4
+    },
     {
       "date": "2026-12-02",
       "title": "Cross-Contrastive Clustering for Multimodal Attributed Graphs with Dual Graph Filtering",

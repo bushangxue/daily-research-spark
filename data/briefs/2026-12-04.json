@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-04",
+  "generated_by": "verified_openalex_and_curated",
+  "paper": {
+    "title": "Enhancing Multi-View Clustering: A Sufficient Information-Theoretic Approach for Consistency Acquisition and Redundancy Elimination",
+    "short_name": "STMVC",
+    "authors": [
+      "Yazhou Ren",
+      "Zichen Wen",
+      "Junlong Ke",
+      "Chenhang Cui",
+      "Yonghao Huang",
+      "Xinyue Chen",
+      "Philip S. Yu",
+      "Lifang He"
+    ],
+    "venue": "IEEE TPAMI 2026",
+    "venue_full": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "year": 2026,
+    "published_date": "2026-02-17",
+    "doi": "https://doi.org/10.1109/tpami.2026.3665701",
+    "url": "https://doi.org/10.1109/tpami.2026.3665701",
+    "tags": [
+      "多视图聚类 (MVC)",
+      "信息论与变分下界",
+      "一致性获取",
+      "冗余消除"
+    ]
+  },
+  "problem": {
+    "pain_point": "现有多视图聚类（MVC）方法大多只聚焦于提取不同视图之间的“一致信息”（consistency），却普遍忽视了各视图间大量“冗余信息”（redundant information）对表征判别力与聚类性能的负面干扰，同时缺乏统一视角来同时覆盖完整多视图、不完整多视图（IMVC）与单视图场景。",
+    "existing_limitations": [
+      "传统一致性对齐目标只一味拉近跨视图特征，容易把视图内与任务无关的冗余噪声一并保留甚至放大。",
+      "许多深度多视图融合策略缺乏严格的信息论理论保障（例如与贝叶斯错误率的定量关联）。",
+      "多数框架强绑定固定数量的完整观测视图，难以无缝迁移到单视图或部分视图缺失（IMVC）场景。"
+    ],
+    "old_paradigm": "仅最大化跨视图表征相似性以获取一致信息，对视图冗余缺乏信息论约束，且架构难以兼容缺失视图与单视图。",
+    "new_paradigm": "从信息论视角出发，通过变分分析提取跨视图一致信息，并提出“充分表征下界”（sufficient representation lower bound）同步增强一致性并消除冗余信息，且可扩展至单视图与不完整多视图。"
+  },
+  "core_idea": {
+    "one_line_intuition": "用信息论变分下界把跨视图融合写成“最大化共享语义互信息 + 最小化视图特有冗余信息”，在贝叶斯错误率理论护航下同时搞定完整 MVC、不完整 IMVC 和单视图聚类。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "信息论视角下的多视图充分表征建模",
+        "detail": "将多视图输入 $(\\mathbf{X}^{(1)}, \\dots, \\mathbf{X}^{(V)})$ 编码为潜在表征 $\\mathbf{Z}$，要求 $\\mathbf{Z}$ 对下游聚类目标保持“充分性”（不丢失跨视图共享语义）。"
+      },
+      {
+        "step": "02",
+        "title": "变分分析提取跨视图一致信息",
+        "detail": "通过变分分布近似难以直接计算的真实后验，构造可微分的互信息变分下界，在无监督训练中稳步提升跨视图一致信息量。"
+      },
+      {
+        "step": "03",
+        "title": "充分表征下界：获取一致 + 消除冗余",
+        "detail": "引入充分表征下界（sufficient representation lower bound），在拉高跨视图共有语义互信息的同时惩罚多余条件互信息，剔除视图间冗余噪声。"
+      },
+      {
+        "step": "04",
+        "title": "统一扩展至不完整多视图与单视图，并给出贝叶斯错误率分析",
+        "detail": "将框架推广到单视图及不完整多视图（IMVC）场景，并在贝叶斯错误率（Bayesian error rate）理论框架下证明表征充分性与冗余消除的有效性。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "多视图充分表征的信息论目标（概念表达）",
+        "formula": "\\max_{\\theta} \\; I\\!\\left(\\mathbf{Z}^{(1)}; \\mathbf{Z}^{(2)}\\right) - \\beta \\, I\\!\\left(\\mathbf{X}^{(v)}; \\mathbf{Z}^{(v)} \\mid \\mathbf{Z}^{(-v)}\\right)",
+        "explanation": "第一项促使不同视图表征共享尽可能多的互信息（一致性获取），第二项惩罚仅存在于单个视图而无法被其余视图预测的冗余信息（冗余消除）。"
+      },
+      {
+        "label": "Barber-Agakov 互信息变分下界（概念表达）",
+        "formula": "I(\\mathbf{X}; \\mathbf{Z}) \\ge \\mathbb{E}_{p(\\mathbf{x}, \\mathbf{z})}\\!\\left[\\log q_{\\phi}(\\mathbf{x} \\mid \\mathbf{z})\\right] + H(\\mathbf{X})",
+        "explanation": "用可学习的变分译码器 $q_{\\phi}(\\mathbf{x} \\mid \\mathbf{z})$ 替代未知真实后验 $p(\\mathbf{x} \\mid \\mathbf{z})$，把抽象互信息变成可优化的重构/对比下界。"
+      },
+      {
+        "label": "贝叶斯错误率与表征充分性联系（概念表达）",
+        "formula": "P_e(\\mathbf{Z}) \\le 1 - \\exp\\!\\left(-H(Y \\mid \\mathbf{Z})\\right)",
+        "explanation": "当 $\\mathbf{Z}$ 保留了足够多关于真实聚类标签 $Y$ 的共享信息时，条件熵 $H(Y \\mid \\mathbf{Z})$ 降低，从而在理论上压低最优分类器/聚类器的贝叶斯错误率上界。"
+      }
+    ],
+    "why_it_works": "如果只最大化跨视图一致性而不抑制冗余，编码器容易走捷径把无关的高频细节也编进共享空间；STMVC 通过充分表征下界把“保留共有语义”和“丢弃单视图冗余”同时放进变分优化中，因此不仅在完整多视图下更紧凑，在缺失视图或单视图下也能依靠干净的充分表征保持判别力。"
+  },
+  "math_foundations": [
+    {
+      "id": "shannon_entropy_mi",
+      "topic": "信息熵、条件熵与互信息 (Mutual Information)",
+      "level": "前置直觉",
+      "undergrad_bridge": "只需大二概率论（联合分布与边缘分布）就能懂：信息熵 $H(X)$ 度量“不确定度”，互信息 $I(X;Z) = H(X) - H(X\\mid Z)$ 就是“知道 $Z$ 之后，$X$ 的不确定度减少了多少”。",
+      "why_needed": "整篇 STMVC 的核心思想都建立在用互信息量化“一致性”和“冗余性”之上。",
+      "target_depth": "看懂互信息维恩图：$I(X;Y) \\ge 0$ 且等于 $0$ 当且仅当两随机变量完全独立。",
+      "videos": [
+        {
+          "title": "B站双语检索：MIT 信息论基础与香农熵",
+          "source": "Bilibili（国内直连 · 中英字幕）",
+          "url": "https://search.bilibili.com/all?keyword=信息论%20香农熵%20互信息",
+          "note": "用直观例子理解熵、条件熵与互信息的几何维恩图"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS229 官方讲义（KL 散度与信息论基础）",
+          "level_tag": "Stanford 官方讲义",
+          "url": "https://cs229.stanford.edu/",
+          "note": "理清 KL 散度非负性与互信息等价写法"
+        }
+      ],
+      "recommended_reading": "Stanford CS229 信息论与 KL 散度章节"
+    },
+    {
+      "id": "variational_lower_bound",
+      "topic": "变分推理与互信息变分下界 (ELBO / Barber-Agakov)",
+      "level": "核心数学工具",
+      "undergrad_bridge": "遇到真实概率分布 $p(x\\mid z)$ 算不出来怎么办？先随便选一个带神经网络参数的可算分布 $q_\\phi(x\\mid z)$ 去逼近它，利用 $\\operatorname{KL}(p \\| q_\\phi) \\ge 0$ 这条铁律，立刻就能推出一个只包含 $q_\\phi$ 的可优化下界！",
+      "why_needed": "论文直接说明“utilize variational analysis to extract inter-view consistency information”并构造充分表征下界。",
+      "target_depth": "理解为什么把变分近似分布 $q_\\phi$ 优化得越接近真实后验，下界就越紧。",
+      "videos": [
+        {
+          "title": "B站双语检索：变分推断 (VI) 与 ELBO 推导详解",
+          "source": "Bilibili（国内直连 · 精讲）",
+          "url": "https://search.bilibili.com/all?keyword=变分推断%20ELBO%20推导",
+          "note": "配合 Jensen 不等式或 KL 拆分看懂下界怎么来的"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Poole et al., On Variational Bounds of Mutual Information (ICML 2019)",
+          "level_tag": "经典综述论文",
+          "url": "https://arxiv.org/abs/1905.06922",
+          "note": "系统对比了 Barber-Agakov、InfoNCE 等常见互信息变分下界"
+        }
+      ],
+      "recommended_reading": "Poole et al. (arXiv:1905.06922)"
+    },
+    {
+      "id": "bayes_error_rate",
+      "topic": "贝叶斯错误率与多视图充分性",
+      "level": "进阶延伸",
+      "undergrad_bridge": "大二概率论的 Bayes 决策规则：即使上帝把所有数据的真实概率都告诉你，由于类别重叠，最优分类器依然会有的最小错误率就叫贝叶斯错误率（Bayesian error rate）。",
+      "why_needed": "论文专门以贝叶斯错误率作为理论验证工具，证明其充分表征能压低聚类错误率理论下限。",
+      "target_depth": "理解为什么消除冗余不影响最优决策边界，反而能降低有限样本过拟合与方差。",
+      "videos": [
+        {
+          "title": "B站双语检索：Stanford CS229 贝叶斯决策与生成模型",
+          "source": "Bilibili（国内直连 · 中英字幕）",
+          "url": "https://search.bilibili.com/all?keyword=CS229%20机器学习%20中英字幕",
+          "note": "回顾最大后验决策与 Bayes 错误率概念"
+        }
+      ],
+      "readings": [
+        {
+          "title": "MIT RES.6-012 官方课程主页（贝叶斯推断章节）",
+          "level_tag": "MIT 官方主页",
+          "url": "https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/",
+          "note": "夯实条件概率、最大后验与决策风险基础"
+        }
+      ],
+      "recommended_reading": "MIT RES.6-012 贝叶斯决策章节"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "variational_mi_ib",
+    "title": "从 0 推导：互信息变分下界 (Barber-Agakov Bound) 与信息瓶颈目标",
+    "category": "信息论 · 变分表征核心定理",
+    "difficulty": "只需大二概率论（条件概率、对数期望与 KL 散度非负性）",
+    "why_famous": "神经网络里几乎所有“最大化互信息”（如 InfoNCE、VAE 的 ELBO、以及信息论多视图聚类 STMVC）都面临同一个难题：真实后验 $p(\\mathbf{x}\\mid\\mathbf{z})$ 无法直接写出解析式。Barber-Agakov 变分下界用 4 行代数就把不可算的互信息变成可训练的神经网络损失。",
+    "prerequisites": [
+      "互信息定义：$I(X; Z) = H(X) - H(X \\mid Z) = \\mathbb{E}_{p(x,z)}\\!\\left[\\log \\frac{p(x \\mid z)}{p(x)}\\right]$",
+      "KL 散度定义与吉布斯（Gibbs）非负性：对任意两个分布 $p, q$，$\\operatorname{KL}(p \\| q) = \\mathbb{E}_{p}\\!\\left[\\log \\frac{p(x)}{q(x)}\\right] \\ge 0$",
+      "条件熵公式：$H(X) = -\\mathbb{E}_{p(x)}[\\log p(x)]$，$H(X \\mid Z) = -\\mathbb{E}_{p(x,z)}[\\log p(x \\mid z)]$"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "把互信息写成“数据熵减去条件熵”",
+        "plain_motivation": "我们希望学到的表征 $Z$ 能最大化与目标/另一视图 $X$ 的互信息 $I(X; Z)$。先把互信息按定义拆开：",
+        "formula": "I(X; Z) = H(X) - H(X \\mid Z) = H(X) + \\mathbb{E}_{p(x,z)}\\!\\left[\\log p(x \\mid z)\\right]",
+        "key_trick": "$H(X)$ 只由原始数据分布决定，是个常数；真正的瓶颈在于真实后验 $p(x \\mid z)$ 未知，无法直接求对数！"
+      },
+      {
+        "step": "02",
+        "title": "引入可学习的变分近似分布 q(x|z)",
+        "plain_motivation": "既然真实后验 $p(x \\mid z)$ 算不出，我们就用一个带参数的神经网络译码器 $q_{\\phi}(x \\mid z)$ 去近似它，在 $\\log p(x \\mid z)$ 里同时乘以并除以 $q_{\\phi}(x \\mid z)$：",
+        "formula": "I(X; Z) = H(X) + \\mathbb{E}_{p(x,z)}\\!\\left[\\log q_{\\phi}(x \\mid z) + \\log \\frac{p(x \\mid z)}{q_{\\phi}(x \\mid z)}\\right]",
+        "key_trick": "“乘一个再除一个”是构造变分下界的经典恒等变形技巧，此时还没做任何放缩。"
+      },
+      {
+        "step": "03",
+        "title": "拆分出条件 KL 散度项",
+        "plain_motivation": "把第二项的对数比率写成期望形式，就会发现它正是给定 $z$ 条件下 $p(\\cdot\\mid z)$ 与 $q_{\\phi}(\\cdot\\mid z)$ 之间的平均 KL 散度：",
+        "formula": "I(X; Z) = H(X) + \\mathbb{E}_{p(x,z)}\\!\\left[\\log q_{\\phi}(x \\mid z)\\right] + \\mathbb{E}_{p(z)}\\!\\left[\\operatorname{KL}\\!\\left(p(x \\mid z) \\,\\|\\, q_{\\phi}(x \\mid z)\\right)\\right]",
+        "key_trick": "精确等式依然成立！差值刚好就是我们的变分译码器 $q_{\\phi}$ 与真实后验之间的平均 KL 散度。"
+      },
+      {
+        "step": "04",
+        "title": "利用 KL 散度非负性，一刀得到 Barber-Agakov 变分下界",
+        "plain_motivation": "因为对任何概率分布都有 $\\operatorname{KL}(p \\| q_{\\phi}) \\ge 0$，把这一非负项直接扔掉，不等号立刻成立：",
+        "formula": "I(X; Z) \\ge \\mathcal{L}_{\\text{BA}}(\\phi) := H(X) + \\mathbb{E}_{p(x,z)}\\!\\left[\\log q_{\\phi}(x \\mid z)\\right]",
+        "key_trick": "这就是著名的 Barber-Agakov 下界：只要最大化可微的 $\\mathbb{E}[\\log q_{\\phi}(x \\mid z)]$（即跨视图重构/预测对数似然），就是在同步拉高互信息下界！"
+      },
+      {
+        "step": "05",
+        "title": "反向构造冗余惩罚项（信息瓶颈上界）",
+        "plain_motivation": "只最大化 $I(Z; X^{(2)})$ 还不够，还要把 $Z$ 里只属于 $X^{(1)}$ 的冗余压下去，即最小化 $I(X^{(1)}; Z \\mid X^{(2)})$。利用一个简单先验分布 $r(z)$ 替换边缘分布 $p(z)$，同样利用 KL 非负性得到上界：",
+        "formula": "I(X; Z) = \\mathbb{E}_{p(x,z)}\\!\\left[\\log \\frac{p(z \\mid x)}{r(z)}\\right] - \\operatorname{KL}(p(z)\\|r(z)) \\le \\mathbb{E}_{p(x)}\\!\\left[\\operatorname{KL}\\!\\left(p(z \\mid x) \\,\\|\\, r(z)\\right)\\right]",
+        "key_trick": "互信息既有下界（用于最大化一致性），又有上界（用于最小化冗余），一正一反正好夹出干净的充分表征！"
+      },
+      {
+        "step": "06",
+        "title": "合体为信息瓶颈与多视图充分表征目标",
+        "plain_motivation": "把一致性变分下界与冗余变分上界组合起来，就得到端到端可训练的目标函数：",
+        "formula": "\\max_{\\theta, \\phi} \\; \\mathbb{E}_{p(x^{(1)}, x^{(2)})}\\!\\left[ \\mathbb{E}_{p_\\theta(z \\mid x^{(1)})}[\\log q_{\\phi}(x^{(2)} \\mid z)] - \\beta \\operatorname{KL}\\!\\left(p_\\theta(z \\mid x^{(1)}) \\,\\|\\, r(z)\\right) \\right]",
+        "key_trick": "第一项逼着 $Z$ 预测另一视图（保留一致性），第二项用 $\\beta$ 控制把多余信息压进简单先验 $r(z)$（消除冗余）。"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "设二值对称信道：$X \\in \\{0, 1\\}$ 等概率（$H(X) = \\ln 2 \\approx 0.6931$ nats），$Z = X$ 无噪（真实互信息 $I(X; Z) = \\ln 2 \\approx 0.6931$）。取一个略带误差的变分近似 $q_{\\phi}(x=z \\mid z) = 0.8$，$q_{\\phi}(x \\ne z \\mid z) = 0.2$。",
+      "calculation": "代入 Barber-Agakov 下界：$\\mathbb{E}[\\log q_{\\phi}(x \\mid z)] = \\ln(0.8) \\approx -0.2231$，所以 $\\mathcal{L}_{\\text{BA}} = 0.6931 - 0.2231 = 0.4700$ nats。再算 KL 缺口：$\\operatorname{KL}(p \\| q_{\\phi}) = 1\\cdot\\ln\\frac{1}{0.8} = 0.2231$。两者相加 $0.4700 + 0.2231 = 0.6931 = I(X;Z)$！",
+      "takeaway": "直观验证了：变分下界 $\\mathcal{L}_{\\text{BA}} = 0.4700 \\le 0.6931$ 严格成立，且当 $q_{\\phi}(x=z\\mid z) \\to 1$ 时 KL 缺口归零，下界精确收敛到真实互信息。"
+    },
+    "where_used_in_mvc": "在信息论多视图聚类（如 STMVC）与变分对比聚类中，该推导提供了“一致性下界最大化 + 冗余信息上界最小化”的标准优化范式。",
+    "recommended_resources": [
+      {
+        "title": "Poole et al., On Variational Bounds of Mutual Information (ICML 2019)",
+        "source": "arXiv 经典综述",
+        "url": "https://arxiv.org/abs/1905.06922",
+        "note": "本文推导的权威原始参考，涵盖上界与下界全套公式"
+      },
+      {
+        "title": "Stanford CS229 官方讲义主页（变分推断与信息论）",
+        "source": "Stanford University",
+        "url": "https://cs229.stanford.edu/",
+        "note": "查阅 ELBO 与 KL 散度性质的标准讲义"
+      },
+      {
+        "title": "B站双语检索：信息瓶颈 (Information Bottleneck) 原理详解",
+        "source": "Bilibili（国内直连）",
+        "url": "https://search.bilibili.com/all?keyword=信息瓶颈%20Information%20Bottleneck",
+        "note": "用动画理解如何在保留语义的同时压缩冗余"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "信息论一致性变分下界 + KL 冗余消除（PyTorch 最小可运行片段）",
+    "language": "python",
+    "summary": "约 25 行 PyTorch 代码演示如何用高斯变分编码器输出均值/方差计算 KL 冗余惩罚，并通过跨视图重构对数似然最大化一致性下界。",
+    "code": "import torch\nimport torch.nn.functional as F\n\ndef sufficient_ib_loss(mu1: torch.Tensor, logvar1: torch.Tensor, z2_target: torch.Tensor, pred_from_z1: torch.Tensor, beta: float = 1e-2) -> torch.Tensor:\n    \"\"\"\n    mu1, logvar1: [B, d] 视图 1 变分编码器输出的高斯后验参数\n    z2_target:    [B, d] 视图 2 目标表征\n    pred_from_z1: [B, d] 由采样 z1 解码预测的视图 2 表征\n    \"\"\"\n    # 1) Barber-Agakov 一致性下界（高斯似然等价于负 MSE）\n    consistency_loss = F.mse_loss(pred_from_z1, z2_target)\n\n    # 2) KL 冗余消除上界：KL(N(mu1, var1) || N(0, I))\n    kl_redundancy = -0.5 * torch.sum(1 + logvar1 - mu1.pow(2) - logvar1.exp(), dim=-1).mean()\n\n    return consistency_loss + beta * kl_redundancy\n\ndef reparameterize(mu: torch.Tensor, logvar: torch.Tensor) -> torch.Tensor:\n    std = torch.exp(0.5 * logvar)\n    return mu + std * torch.randn_like(std)"
+  },
+  "flashcards": [
+    {
+      "id": "fc_stmvc_redundancy",
+      "tag": "问题本质",
+      "question": "为什么现有只追求“跨视图一致性”的 MVC 方法仍会遇到性能瓶颈？",
+      "answer": "因为它们忽略了各视图之间及内部存在大量与聚类无关的冗余信息，单纯追求一致会把冗余特征也带入融合表征，降低簇间区分度。"
+    },
+    {
+      "id": "fc_stmvc_ba",
+      "tag": "定理推导",
+      "question": "在推导 Barber-Agakov 互信息变分下界时，丢掉哪一项使得等号变成“大于等于”？",
+      "answer": "丢掉了真实后验 $p(x\\mid z)$ 与变分近似分布 $q_\\phi(x\\mid z)$ 之间的平均 KL 散度 $\\mathbb{E}_{p(z)}[\\operatorname{KL}(p(x\\mid z)\\|q_\\phi(x\\mid z))]$，由于 KL 散度恒非负，因此得到严格下界。"
+    },
+    {
+      "id": "fc_stmvc_scope",
+      "tag": "泛化能力",
+      "question": "除了常规完整多视图聚类，STMVC 还把框架扩展到了哪两种场景？",
+      "answer": "论文明确将其扩展到了单视图（single-view）场景以及不完整多视图（incomplete multi-view, IMVC）场景，并在贝叶斯错误率下做了理论分析。"
+    },
+    {
+      "id": "fc_stmvc_beta",
+      "tag": "超参直觉",
+      "question": "信息瓶颈目标中的冗余惩罚系数 $\\beta$ 过大或过小时会发生什么？",
+      "answer": "$\\beta$ 过小时冗余信息消除不彻底、容易过拟合视图特定噪声；$\\beta$ 过大则会过度压缩特征甚至把有用的跨视图一致语义也抹掉（表征后验坍塌）。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "在跨视图对比/重构损失之外，引入变分 KL 瓶颈项显式压缩视图内与聚类无关的冗余通道。",
+      "论文撰写时可借鉴其“用贝叶斯错误率上界把无监督充分表征与下游聚类错误率联系起来”的理论叙事。"
+    ],
+    "critique": [
+      "连续空间的高维互信息变分下界（特别是当 $d$ 较大时）容易出现方差过大或后验坍塌，需要精细退火 $\\beta$。",
+      "当某视图本身几乎只含独特互补信息（与其它视图共享极少）时，强行按一致视角消除冗余可能误伤互补信号。"
+    ],
+    "next_ideas": [
+      "【可做实验】在你的 MVC 编码器后加一层轻量级变分瓶颈头（Variational Bottleneck），在 Caltech / Scene15 上测试 $\\beta \\in \\{10^{-4}, 10^{-3}, 10^{-2}\\}$ 对噪声视图抗性的提升。",
+      "【可做实验】将一致信息下界与解耦特有表征结合，验证“共享充分 + 特有互补”是否优于纯去冗余。"
+    ]
+  },
+  "reflection_prompts": [
+    "在多视图聚类中，“视图互补信息”与“视图冗余噪声”的数学边界在哪里？能否用无监督伪标签辅助区分两者？",
+    "当某个样本在 3 个视图中只观测到 1 个视图时，如何利用已学到的充分表征下界进行单视图稳健推断？",
+    "对比学习 InfoNCE 本身也是互信息的下界之一，它和重构式的 Barber-Agakov 下界在消除冗余方面有何异同？"
+  ],
+  "verification": {
+    "source": "OpenAlex",
+    "verified_at": "2026-12-04",
+    "abstract_excerpt": "In this study, we propose a novel methodology, called Sufficient Multi-View Clustering (STMVC), which evaluates the multi-view clustering framework through an information-theoretic lens, intending to learn inter-view consistency information while removing redundant information among views. Specifically, we first utilize variational analysis to extract inter-view consistency information, and to further enhance the consistency information and minimize the redundant information between different views, we propose a sufficient representation lower bound. Furthermore, in order to improve the adaptability and generalizability of our proposed approach, we expand the application of STMVC to single-view scenarios and incomplete multi-view scenarios."
+  }
+}

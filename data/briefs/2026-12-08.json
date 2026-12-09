@@ -1,0 +1,297 @@
+{
+  "date": "2026-12-08",
+  "generated_by": "verified_openalex_and_curated",
+  "paper": {
+    "title": "Learning Disentangled Representations for Generalized Multi-View Clustering",
+    "short_name": "GMAE",
+    "authors": [
+      "Xin Zou",
+      "Ruimeng Liu",
+      "Chang Tang",
+      "Z Li",
+      "X Y Liu",
+      "Kunlun He",
+      "Wanqing Li"
+    ],
+    "venue": "IEEE TPAMI 2026",
+    "venue_full": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "year": 2026,
+    "published_date": "2026-04-23",
+    "doi": "https://doi.org/10.1109/tpami.2026.3687339",
+    "url": "https://doi.org/10.1109/tpami.2026.3687339",
+    "tags": [
+      "广义多视图聚类",
+      "解耦表征学习",
+      "对抗分布对齐",
+      "互信息调控"
+    ]
+  },
+  "problem": {
+    "pain_point": "现有深度多视图聚类方法在跨视图融合时普遍面临“视图分布纠缠”（view-distribution entanglement）问题：强行把各视图特征挤进同一个共享空间，既会污染共享潜空间，又会丢失视图特有的互补信息，导致在完整和不完整多视图聚类任务上均表现受限。",
+    "existing_limitations": [
+      "传统单路径自编码器只学一个混合潜在向量，跨视图共有语义与单视图私有风格/噪声纠缠在一起。",
+      "直接对齐多视图原始潜在分布时，容易引发部分视图特有判别信息被抹除或发生表征坍塌（representation collapse）。",
+      "缺乏将“解耦表征”统一应用于完整（complete）与不完整（incomplete）广义多视图聚类的一致框架。"
+    ],
+    "old_paradigm": "使用单一共享潜空间直接融合各视图特征，导致共有语义与私有分布相互纠缠、互补信息受损。",
+    "new_paradigm": "提出广义多视图自编码器（GMAE）：采用双路径自编码器显式解耦“视图共有（view-common）”与“视图特有（view-specific）”嵌入，并借助跨视图对抗判别器与互信息调控对齐分布、防止坍塌。"
+  },
+  "core_idea": {
+    "one_line_intuition": "把每个视图的特征一分为二——“共有部分”用对抗判别器对齐成干净的聚类共识，“特有部分”保留各自互补细节并用互信息调控防止纠缠与坍塌，同时通吃完整与不完整 MVC。",
+    "steps": [
+      {
+        "step": "01",
+        "title": "双路径解耦编码 (Dual-Path Autoencoders)",
+        "detail": "为每个视图设计双路径自编码器，将原始输入显式拆解为“视图共有嵌入（view-common）”和“视图特有嵌入（view-specific）”，避免分布纠缠。"
+      },
+      {
+        "step": "02",
+        "title": "双分支联合重构约束",
+        "detail": "将共有嵌入与特有嵌入共同送回解码器重构原始视图特征，确保拆分后的两部分信息之和依然完整保留原样本几何。"
+      },
+      {
+        "step": "03",
+        "title": "跨视图对抗判别器引导",
+        "detail": "构建跨视图对抗判别器（cross-view adversarial discriminators），引导共有/特有编码器对齐跨视图分布并提取更具判别力的结构特征。"
+      },
+      {
+        "step": "04",
+        "title": "互信息调控防坍塌与广义聚类",
+        "detail": "通过策略性地调控互信息对齐分布并防止表征坍塌（non-trivial embeddings），在 13 个基准数据集上的完整与不完整 MVC 任务中均取得一致领先。"
+      }
+    ],
+    "key_equations": [
+      {
+        "label": "双路径解耦重构损失（概念表达）",
+        "formula": "\\mathcal{L}_{\\text{rec}} = \\sum_{v=1}^{V} \\left\\| \\mathbf{x}_i^{(v)} - g_v\\!\\left(\\mathbf{c}_i^{(v)}, \\mathbf{s}_i^{(v)}\\right) \\right\\|_2^2",
+        "explanation": "每个视图的特征被解耦为共有嵌入 $\\mathbf{c}_i^{(v)}$ 与特有嵌入 $\\mathbf{s}_i^{(v)}$，解码器 $g_v$ 必须依靠两者联合重构原输入，防止信息丢失。"
+      },
+      {
+        "label": "跨视图对抗分布对齐博弈（概念表达）",
+        "formula": "\\min_{E} \\max_{D} \\; \\mathbb{E}_{\\mathbf{c}^{(1)}}\\!\\left[\\log D(\\mathbf{c}^{(1)})\\right] + \\mathbb{E}_{\\mathbf{c}^{(2)}}\\!\\left[\\log\\!\\left(1 - D(\\mathbf{c}^{(2)})\\right)\\right]",
+        "explanation": "对抗判别器 $D$ 试图分辨共有嵌入来自哪个视图，而编码器 $E$ 努力让 $D$ 无法分辨，从而在分布层面消除视图鸿沟。"
+      },
+      {
+        "label": "共有-特有正交/互信息解耦正则（概念表达）",
+        "formula": "\\mathcal{L}_{\\text{dis}} = I\\!\\left(\\mathbf{c}^{(v)}; \\mathbf{s}^{(v)}\\right) - \\gamma \\, I\\!\\left(\\mathbf{c}^{(1)}; \\mathbf{c}^{(2)}\\right)",
+        "explanation": "抑制同一视图内部共有部分与特有部分的互信息（减少纠缠），同时拉高跨视图共有嵌入之间的互信息（避免退化为平凡解）。"
+      }
+    ],
+    "why_it_works": "视图间既有共同的类别语义，也有各自模态独有的表观差异（比如图像的纹理 vs. 文本的句式）。强行把两者混在一起对齐会造成分布拉扯；GMAE 用双路径把“私有差异”分离出去专门承担重构责任，让“共有潜空间”在对抗对齐与互信息约束下纯粹服务于聚类。"
+  },
+  "math_foundations": [
+    {
+      "id": "gan_minimax_js",
+      "topic": "生成对抗网络 (GAN) 极小极大博弈与 JS 散度",
+      "level": "核心数学工具",
+      "undergrad_bridge": "只需大二概率论（期望与对数求导）就能看透对抗训练：判别器像鉴宝师，编码器像造假师；当鉴宝师练到最优时，造假师的损失函数正好等于两个分布之间的 Jensen-Shannon（JS）散度！",
+      "why_needed": "GMAE 专门构造了 cross-view adversarial discriminators 来对齐跨视图分布。",
+      "target_depth": "能手推最优判别器 $D^*(x) = \\frac{p_1(x)}{p_1(x)+p_2(x)}$，并看出它如何等价于最小化 JS 散度。",
+      "videos": [
+        {
+          "title": "B站双语检索：GAN 生成对抗网络数学原理与 JS 散度推导",
+          "source": "Bilibili（国内直连 · 精讲）",
+          "url": "https://search.bilibili.com/all?keyword=GAN%20JS散度%20推导",
+          "note": "看懂极大极小博弈如何变成概率分布距离最小化"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Goodfellow et al., Generative Adversarial Nets (NeurIPS 2014)",
+          "level_tag": "GAN 原论文",
+          "url": "https://arxiv.org/abs/1406.2661",
+          "note": "第 4 节完整证明了最优判别器与 JS 散度等价性"
+        }
+      ],
+      "recommended_reading": "Goodfellow et al. (arXiv:1406.2661) 第 4 节"
+    },
+    {
+      "id": "disentangled_repr",
+      "topic": "解耦表征学习 (Shared vs. Specific Factorization)",
+      "level": "前置直觉",
+      "undergrad_bridge": "好比把每个学生的成绩拆成“公共课平均分（共有语义）”和“特长加分（视图特有）”，只拿公共课去统一排名，而把特长留着解释各自差异，这样既公平又不丢信息。",
+      "why_needed": "理解为什么双路径自编码器能解决 view-distribution entanglement。",
+      "target_depth": "理解为什么共有嵌入与特有嵌入之间需要正交或最小化互信息约束，防止编码器把所有信息全塞进其中一条路径。",
+      "videos": [
+        {
+          "title": "B站检索：解耦表征学习 (Disentangled Representation) 入门",
+          "source": "Bilibili（国内直连）",
+          "url": "https://search.bilibili.com/all?keyword=解耦表征学习",
+          "note": "了解共有-私有分解在多模态学习中的典型设计"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Stanford CS229 官方讲义主页（自编码器与降维）",
+          "level_tag": "Stanford 官方讲义",
+          "url": "https://cs229.stanford.edu/",
+          "note": "巩固自编码器重构瓶颈与潜空间结构概念"
+        }
+      ],
+      "recommended_reading": "Stanford CS229 自编码器与表征章节"
+    },
+    {
+      "id": "representation_collapse",
+      "topic": "表征坍塌 (Representation Collapse) 与互信息防止平凡解",
+      "level": "进阶延伸",
+      "undergrad_bridge": "如果只要求“视图 1 和视图 2 的输出尽量像”，网络最偷懒的作弊方法就是把所有样本都输出成全零向量 $[0,0,\\dots,0]$！这就是表征坍塌。加了重构或互信息下界，模型就不敢偷懒全输出零了。",
+      "why_needed": "论文明确指出通过策略性调控互信息来防止 representation collapse。",
+      "target_depth": "能识别对齐损失中的平凡解陷阱，并列举至少两种防坍塌约束（重构 / 互信息 / 均匀性）。",
+      "videos": [
+        {
+          "title": "B站双语检索：自监督学习中的表征坍塌与防止策略",
+          "source": "Bilibili（国内直连）",
+          "url": "https://search.bilibili.com/all?keyword=对比学习%20表征坍塌",
+          "note": "理解为什么仅有对齐项必坍塌"
+        }
+      ],
+      "readings": [
+        {
+          "title": "Wang & Isola, Alignment and Uniformity on the Hypersphere (ICML 2020)",
+          "level_tag": "经典理论论文",
+          "url": "https://arxiv.org/abs/2005.10242",
+          "note": "从几何视角理解非平凡表征的必要性"
+        }
+      ],
+      "recommended_reading": "ICML 2020 Alignment & Uniformity (arXiv:2005.10242)"
+    }
+  ],
+  "daily_math_derivation": {
+    "id": "gan_js_divergence",
+    "title": "从 0 推导：对抗判别器最优解与 Jensen-Shannon (JS) 散度等价定理",
+    "category": "对抗学习 · 分布对齐核心定理",
+    "difficulty": "只需大一微积分（一元函数 $a\\ln D + b\\ln(1-D)$ 求导极值）",
+    "why_famous": "无论是原版 GAN 还是多视图聚类里的跨视图对抗分布对齐（如 GMAE），都写着一个令人困惑的 $\\min_E \\max_D$ 博弈。其实只需大一微积分求一次导数，就能证明当判别器达到最优时，这个博弈瞬间化简为两个分布的对称 JS 散度——因此对抗训练的本质就是拉近两个视图的分布！",
+    "prerequisites": [
+      "基本求导法则：$\\frac{d}{dx}\\left(a\\ln x + b\\ln(1 - x)\\right) = \\frac{a}{x} - \\frac{b}{1 - x}$",
+      "KL 散度定义：$\\operatorname{KL}(p \\| q) = \\int p(x)\\ln\\frac{p(x)}{q(x)}\\,dx$",
+      "JS 散度定义：设混合分布 $m = \\frac{1}{2}(p_1 + p_2)$，则 $\\operatorname{JS}(p_1 \\| p_2) = \\frac{1}{2}\\operatorname{KL}(p_1 \\| m) + \\frac{1}{2}\\operatorname{KL}(p_2 \\| m)$"
+    ],
+    "derivation_steps": [
+      {
+        "step": "01",
+        "title": "写出跨视图对抗判别器的期望目标函数",
+        "plain_motivation": "设视图 1 和视图 2 编码出的共有嵌入分布分别为 $p_1(\\mathbf{z})$ 和 $p_2(\\mathbf{z})$。判别器 $D(\\mathbf{z}) \\in (0, 1)$ 试图给视图 1 打高分、给视图 2 打低分，其最大化目标为：",
+        "formula": "V(E, D) = \\mathbb{E}_{\\mathbf{z} \\sim p_1}[\\ln D(\\mathbf{z})] + \\mathbb{E}_{\\mathbf{z} \\sim p_2}[\\ln(1 - D(\\mathbf{z}))] = \\int \\left[ p_1(\\mathbf{z})\\ln D(\\mathbf{z}) + p_2(\\mathbf{z})\\ln(1 - D(\\mathbf{z})) \\right] d\\mathbf{z}",
+        "key_trick": "固定编码器（即固定 $p_1, p_2$），我们只看被积函数在每一个点 $\\mathbf{z}$ 上的逐点最大值！"
+      },
+      {
+        "step": "02",
+        "title": "大一微积分求极值：导出最优判别器 D*(z)",
+        "plain_motivation": "对任意固定点 $\\mathbf{z}$，令 $a = p_1(\\mathbf{z}) \\ge 0$、$b = p_2(\\mathbf{z}) \\ge 0$（不同时为 0），求函数 $f(y) = a\\ln y + b\\ln(1 - y)$ 在 $(0, 1)$ 上的最大值：",
+        "formula": "f'(y) = \\frac{a}{y} - \\frac{b}{1 - y} = 0 \\implies a(1 - y) = by \\implies y^* = \\frac{a}{a + b} \\implies D^*(\\mathbf{z}) = \\frac{p_1(\\mathbf{z})}{p_1(\\mathbf{z}) + p_2(\\mathbf{z})}",
+        "key_trick": "二阶导数 $f''(y) = -\\frac{a}{y^2} - \\frac{b}{(1-y)^2} < 0$，保证这是唯一全局极大值！如果 $p_1 = p_2$，最优判别器输出刚好是 $0.5$（彻底猜不出来）。"
+      },
+      {
+        "step": "03",
+        "title": "把最优判别器 D*(z) 代回价值函数 V(E, D*)",
+        "plain_motivation": "假设判别器已经足够强大并收敛到 $D^*(\\mathbf{z})$，把它代回第 1 步的积分：",
+        "formula": "C(E) := \\max_{D} V(E, D) = \\int \\left[ p_1(\\mathbf{z})\\ln\\frac{p_1(\\mathbf{z})}{p_1(\\mathbf{z}) + p_2(\\mathbf{z})} + p_2(\\mathbf{z})\\ln\\frac{p_2(\\mathbf{z})}{p_1(\\mathbf{z}) + p_2(\\mathbf{z})} \\right] d\\mathbf{z}",
+        "key_trick": "此时分母里出现了 $p_1 + p_2$，它正好是混合分布 $m(\\mathbf{z}) = \\frac{p_1(\\mathbf{z}) + p_2(\\mathbf{z})}{2}$ 的两倍！"
+      },
+      {
+        "step": "04",
+        "title": "凑出 1/2 因子，拼出混合分布 m(z)",
+        "plain_motivation": "把分母拆成 $p_1 + p_2 = 2 \\cdot \\frac{p_1 + p_2}{2} = 2m(\\mathbf{z})$，利用 $\\ln\\frac{p}{2m} = \\ln\\frac{p}{m} - \\ln 2$：",
+        "formula": "C(E) = \\int p_1(\\mathbf{z})\\ln\\frac{p_1(\\mathbf{z})}{m(\\mathbf{z})}\\,d\\mathbf{z} + \\int p_2(\\mathbf{z})\\ln\\frac{p_2(\\mathbf{z})}{m(\\mathbf{z})}\\,d\\mathbf{z} - \\ln 2 \\int \\left(p_1(\\mathbf{z}) + p_2(\\mathbf{z})\\right) d\\mathbf{z}",
+        "key_trick": "因为 $p_1, p_2$ 都是概率密度，积分各自等于 $1$，所以最后一个积分号等于 $2$！"
+      },
+      {
+        "step": "05",
+        "title": "惊现 Jensen-Shannon (JS) 散度！",
+        "plain_motivation": "把前两个积分识别为 KL 散度，立刻得到最著名的等价恒等式：",
+        "formula": "C(E) = -2\\ln 2 + \\operatorname{KL}(p_1 \\| m) + \\operatorname{KL}(p_2 \\| m) = -\\ln 4 + 2\\operatorname{JS}(p_1 \\| p_2)",
+        "key_trick": "因为 JS 散度非负（$\\operatorname{JS} \\ge 0$），所以 $C(E) \\ge -\\ln 4$，全局最小值 $-\\ln 4$ 当且仅当 $p_1(\\mathbf{z}) = p_2(\\mathbf{z})$ 时取到！"
+      },
+      {
+        "step": "06",
+        "title": "回到多视图解耦：为什么只对齐“共有路径”而不对齐“特有路径”？",
+        "plain_motivation": "这个定理告诉我们：如果把对抗判别器加在整个混合表征上，会强迫 $p_1(\\mathbf{z}) = p_2(\\mathbf{z})$，抹掉所有视图特有风格；所以 GMAE 只把分布对齐约束聚焦到共有路径，同时用重构 + 互信息保住特有路径：",
+        "formula": "p_1(\\mathbf{c}) \\xrightarrow{\\text{JS} \\to 0} p_2(\\mathbf{c}) \\quad \\text{（共有分布完美对齐）}, \\qquad \\mathbf{x}^{(v)} \\approx g_v(\\mathbf{c}^{(v)}, \\mathbf{s}^{(v)}) \\quad \\text{（特有信息无损保留）}",
+        "key_trick": "理解了 JS 散度等价性，就瞬间明白为什么解耦与对抗对齐必须配合使用！"
+      }
+    ],
+    "concrete_toy_check": {
+      "setup": "设两点离散分布：点 $A$ 处 $p_1(A)=0.8, p_2(A)=0.2$；点 $B$ 处 $p_1(B)=0.2, p_2(B)=0.8$。",
+      "calculation": "混合分布 $m(A)=0.5, m(B)=0.5$。最优判别器 $D^*(A)=\\frac{0.8}{0.8+0.2}=0.8$，$D^*(B)=0.2$。直接算价值函数：$V^* = (0.8\\ln 0.8 + 0.2\\ln 0.2) + (0.2\\ln 0.2 + 0.8\\ln 0.8) = 2(0.8\\times(-0.2231) + 0.2\\times(-1.6094)) = -1.0008$。再算理论公式：$\\operatorname{KL}(p_1\\|m) = 0.8\\ln\\frac{0.8}{0.5} + 0.2\\ln\\frac{0.2}{0.5} = 0.1927$，同理 $\\operatorname{KL}(p_2\\|m)=0.1927$，所以 $-\\ln 4 + 2\\operatorname{JS} = -1.3863 + 0.1927 + 0.1927 = -1.0009$（四舍五入误差内完全相等）！",
+      "takeaway": "精确验证了 $\\max_D V(E,D) = -\\ln 4 + 2\\operatorname{JS}(p_1\\|p_2)$，且当 $p_1 = p_2 = [0.5, 0.5]$ 时达到下界 $-\\ln 4 \\approx -1.3863$。"
+    },
+    "where_used_in_mvc": "在广义多视图聚类（如 GMAE）与跨模态对齐中，对抗判别器充当可学习的无参数距离度量（等价于 JS 散度），自动拉齐不同视图共有表征的分布差异。",
+    "recommended_resources": [
+      {
+        "title": "Goodfellow et al., Generative Adversarial Nets (arXiv:1406.2661)",
+        "source": "arXiv 原论文",
+        "url": "https://arxiv.org/abs/1406.2661",
+        "note": "Theorem 1 与 Proposition 1 是本推导的经典来源"
+      },
+      {
+        "title": "B站双语检索：GAN 数学推导（最优判别器与 JS 散度）",
+        "source": "Bilibili（国内直连）",
+        "url": "https://search.bilibili.com/all?keyword=GAN%20JS散度%20推导",
+        "note": "配合离散分布直观演示看懂极小极大博弈"
+      },
+      {
+        "title": "Stanford CS229 官方讲义主页",
+        "source": "Stanford University",
+        "url": "https://cs229.stanford.edu/",
+        "note": "复习概率散度（KL / JS）与最大似然估计"
+      }
+    ]
+  },
+  "code_lab": {
+    "title": "双路径解耦自编码器 + 跨视图对抗对齐（PyTorch 最小可运行片段）",
+    "language": "python",
+    "summary": "约 27 行 PyTorch 代码演示如何把视图特征编码为共有嵌入 c 与特有嵌入 s，并用对抗判别器对齐共有分布同时联合重构原特征。",
+    "code": "import torch\nimport torch.nn as nn\nimport torch.nn.functional as F\n\ndef disentangled_adversarial_step(x1, x2, enc1, enc2, dec1, dec2, disc):\n    \"\"\"\n    enc1/enc2 返回 (c, s): 视图共有嵌入与视图特有嵌入\n    disc: 判别器输入 c，输出属于视图 1 的概率 logit\n    \"\"\"\n    c1, s1 = enc1(x1)\n    c2, s2 = enc2(x2)\n\n    # 1) 共有 + 特有联合重构，防止表征坍塌与互补信息丢失\n    loss_rec = F.mse_loss(dec1(torch.cat([c1, s1], dim=-1)), x1) + \\\n               F.mse_loss(dec2(torch.cat([c2, s2], dim=-1)), x2)\n\n    # 2) 跨视图对抗对齐（编码器希望迷惑判别器使两视图共有分布一致）\n    pred1, pred2 = disc(c1), disc(c2)\n    loss_adv_enc = F.binary_cross_entropy_with_logits(pred1, torch.full_like(pred1, 0.5)) + \\\n                   F.binary_cross_entropy_with_logits(pred2, torch.full_like(pred2, 0.5))\n\n    # 3) 共有-特有正交去纠缠惩罚\n    c1_n, s1_n = F.normalize(c1, dim=-1), F.normalize(s1, dim=-1)\n    loss_orth = (c1_n * s1_n).sum(dim=-1).pow(2).mean()\n    return loss_rec + 0.1 * loss_adv_enc + 0.1 * loss_orth"
+  },
+  "flashcards": [
+    {
+      "id": "fc_gmae_entangle",
+      "tag": "问题本质",
+      "question": "什么是深度多视图聚类中的“视图分布纠缠”（view-distribution entanglement）？",
+      "answer": "现有方法直接把各视图特征塞进同一个潜空间进行融合，导致跨视图共有语义与视图特有差异混杂纠缠，既污染共享潜空间，又损失了互补信息。"
+    },
+    {
+      "id": "fc_gmae_dualpath",
+      "tag": "核心机制",
+      "question": "GMAE 的双路径自编码器将源特征解耦为哪两部分？各自承担什么作用？",
+      "answer": "解耦为视图共有嵌入（view-common）与视图特有嵌入（view-specific）：前者对齐跨视图一致聚类语义，后者保留各视图独特互补细节并协同重构原特征。"
+    },
+    {
+      "id": "fc_gmae_js",
+      "tag": "定理推导",
+      "question": "当对抗判别器达到理论最优 $D^*(z) = \\frac{p_1(z)}{p_1(z)+p_2(z)}$ 时，编码器实际在最小化什么距离？",
+      "answer": "实际在最小化两个视图嵌入分布之间的 Jensen-Shannon（JS）散度，其全局最小值 $-\\ln 4$ 仅在 $p_1(z) = p_2(z)$ 时取得。"
+    },
+    {
+      "id": "fc_gmae_imvc",
+      "tag": "泛化能力",
+      "question": "为什么说 GMAE 实现了“广义多视图聚类”（Generalized MVC）？",
+      "answer": "它不局限于所有视图均完整观测的理想假设，在 13 个基准数据集上同时覆盖并超越了完整 MVC 与不完整 MVC（IMVC）两类场景的 SOTA 基线。"
+    }
+  ],
+  "research_bridge": {
+    "borrow": [
+      "在多视图编码器中显式分出共有路径 + 特有路径，并在两者之间施加正交/互信息解耦惩罚，可有效防止强势视图压垮弱势视图的特有语义。",
+      "当某视图完全缺失时，可结合已学到的共有嵌入与条件生成器重建缺失视图，天然兼容 IMVC。"
+    ],
+    "critique": [
+      "对抗训练（GAN min-max）在非平稳聚类伪标签迭代过程中容易出现训练震荡，通常需要梯度惩罚或谱归一化稳定判别器。",
+      "视图数 $V$ 较大（如 $V \\ge 6$）时，两两跨视图对抗判别器的参数量与调度复杂度会线性或平方级增长。"
+    ],
+    "next_ideas": [
+      "【可做实验】用“共享原型分类器 + 域/视图分类对抗头（GRL 梯度反转层）”实现一个轻量版双路径解耦对比模块，检验在异构特征（如图像+文本）上的增益。",
+      "【可做实验】消融对比“仅共有嵌入聚类”vs.“共有 + 加权特有嵌入拼接聚类”在视图异质性极强数据集上的差异。"
+    ]
+  },
+  "reflection_prompts": [
+    "在双路径解耦中，如果共有嵌入维度 d_c 和特有嵌入维度 d_s 比例设置不当（如 d_s 过大），是否会导致模型把聚类语义也藏进特有路径？如何防止？",
+    "与显式对抗判别器相比，用对比学习 InfoNCE 对齐共有路径 + 正交约束解耦特有路径，哪一种训练更稳定？",
+    "在不完整多视图（IMVC）推理时，缺失视图的特有嵌入不存在，仅靠其余视图聚合出的共有嵌入是否足够支撑高精度聚类？"
+  ],
+  "verification": {
+    "source": "OpenAlex",
+    "verified_at": "2026-12-08",
+    "abstract_excerpt": "To address this issue, we propose the Generalized Multi-view Auto-Encoder (GMAE), a framework designed to preserve cross-view complementarity through disentangled representation learning. Specifically, GMAE employs dual-path autoencoders to decouple source features into view-specific and view-common embeddings, facilitating the discovery of clearer clustering structures. We further construct cross-view adversarial discriminators to guide view-specific encoders in capturing more discriminative features. By strategically modulating mutual information, GMAE effectively aligns distributions and prevents representation collapse, ensuring the generation of robust, non-trivial embeddings. Comprehensive experiments on 13 benchmark datasets demonstrate that GMAE consistently outperforms state-of-the-art methods in both complete and incomplete MVC tasks."
+  }
+}
